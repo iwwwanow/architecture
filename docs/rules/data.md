@@ -1,0 +1,35 @@
+# Данные и миграции
+
+## arch-db-01 — Схема в infrastructure, SQL только в репозиториях
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review
+**Since:** 0.1.0
+
+Схема БД, открытие соединения и миграции — в `infrastructure/`. SQL и запросы через ORM — только в
+репозиториях; `application` и `domain` не знают про таблицы. Сырой SQL, который не выражается
+query builder'ом, остаётся в репозитории.
+
+Почему — одно место знания о схеме; иначе `application` начинает зависеть от колонок и ломается при
+миграции. Эталон — `kanalveschaniya/src/infrastructure/repository/queue-repository.ts`,
+`src/infrastructure/db/schema/app.ts`.
+
+Исключения — нет.
+
+## arch-db-02 — Миграции применяются на старте
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review
+**Since:** 0.1.0
+
+Миграции применяются при запуске; изменение схемы коммитится вместе со SQL и снапшотом. Миграция,
+несовместимая со старым образом, — major-релиз, и перед деплоем делается бэкап данных. Идемпотентные
+переименования — на старте, до миграций.
+
+Почему — откат образа на несовместимую схему невозможен; это должно быть явным событием, а не
+сюрпризом при деплое. Эталон — `kanalveschaniya/src/infrastructure/db/app-db.ts`,
+`drizzle/app/`, `docs/planning.md` (3.0.0 и бэкап `DATA_DIR`).
+
+Исключения — нет.

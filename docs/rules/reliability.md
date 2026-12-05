@@ -1,0 +1,130 @@
+# Надёжность службы
+
+Правила профиля `service`: бот, воркер, API без собственного UI.
+
+## arch-rel-01 — Конфиг: схема, один раз, на старте
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review + тест конфига
+**Since:** 0.1.0
+
+Конфиг читается один раз в entrypoint и валидируется схемой (`zod` или явный парсер). Отсутствие
+обязательного значения, неверный тип, опечатка — падение на старте, а не `NaN` в середине работы.
+`process.env` читается только там; дальше конфиг передаётся аргументом. Схема задаёт дефолты и
+coercion, тип выводится из неё.
+
+Почему — упасть на старте дешевле, чем через час в обработке запроса. Эталоны —
+`excurtion-aggregator-proto/src/config.ts` (`loadConfig(env)` с валидацией),
+`xtc-toaster/packages/server/src/index.ts` (`positive()` не даёт `NaN`).
+
+Исключения — секреты регистрируются в redaction сразу после загрузки конфига и до первого лога.
+
+## arch-rel-02 — Логи и секреты
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review + тест redaction
+**Since:** 0.1.0
+
+Один логгер на проект. Все аргументы проходят через redaction; секрет регистрируется явно. Сырой
+объект ошибки не печатается: URL с токеном живёт в поле `path`. В `domain`/`application` нет
+`console.log`. Контекст (job id, worker id) — в сообщении.
+
+Почему — токен в логах равносилен утечке: он остаётся в истории контейнера.
+Эталоны — `kanalveschaniya/src/redact.ts`, `src/logger.ts`, `src/main.ts` (`registerSecret`).
+
+Исключения — нет.
+
+## arch-rel-03 — Обработчики процесса
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review
+**Since:** 0.1.0
+
+`unhandledRejection` логируется, процесс продолжает работу. `uncaughtException` логируется и
+завершается с кодом 1. Оба обработчика идут через логгер, а не через обработчик рантайма по
+умолчанию: тот печатает сырое значение.
+
+Почему — зависший процесс ловит health, а необработанный rejection не должен превращаться в
+crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
+
+Исключения — нет.
+
+## arch-rel-04 — Стадии и retry-бюджеты
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review
+**Since:** 0.1.0
+
+Долгая работа — явная машина состояний. У каждой стадии свой счётчик попыток и backoff; артефакт
+стадии сохраняется, чтобы повтор не переделывал предыдущую. Переходы — только через репозиторий.
+
+Почему — общий счётчик заставляет перекачивать файл из-за неудачной доставки; сохранённый артефакт
+делает повтор дешёвым. Эталон — `kanalveschaniya/src/domain/queue.ts` (статусы, `retry_after`,
+`deliver_retry_after`), `src/application/download-job.ts`, `src/application/deliver-job.ts`.
+
+Исключения — нет.
+
+## arch-rel-05 — Классификация ошибок и таймауты
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review
+**Since:** 0.1.0
+
+Ошибка классифицируется: retryable или permanent. Permanent (404, DRM, превышен лимит) сразу
+переводит задачу в `failed` с причиной из enum, не тратя попытки. У внешнего вызова есть таймаут.
+
+Почему — ретрай 404 сжигает бюджет и задерживает очередь; причина в enum позволяет показать
+пользователю внятный текст и посчитать метрику. Эталон — `kanalveschaniya/src/domain/block-reason.ts`,
+`src/domain/download.ts` (`retryable`), `src/application/download-job.ts`.
+
+Исключения — нет.
+
+## arch-rel-06 — Startup recovery
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review
+**Since:** 0.1.0
+
+Задача, оставшаяся в in-flight состоянии после падения, восстанавливается на старте и считается
+попыткой. Потерянных задач нет: либо возврат в очередь, либо `failed` после исчерпания попыток.
+
+Почему — без восстановления задача навсегда висит в `processing` и блокирует очередь.
+Эталон — `kanalveschaniya/src/application/recover-stuck-jobs.ts`, вызов в `src/main.ts`.
+
+Исключения — нет.
+
+## arch-rel-07 — Ретраи идемпотентны
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review
+**Since:** 0.1.0
+
+Перед повтором проверяется, не выполнен ли уже side effect: файл сохранён, сообщение отправлено,
+запись создана. Повтор не должен дублировать результат.
+
+Почему — падение после side effect, но до фиксации статуса иначе дублирует загрузку.
+Эталон — `kanalveschaniya/src/application/deliver-job.ts` (проверка `store.find` перед `save`).
+
+Исключения — нет.
+
+## arch-rel-08 — Health отражает живость
+
+**Status:** draft
+**Applies to:** service
+**Enforced by:** review
+**Since:** 0.1.0
+
+`/healthz` проверяет живость event loop (heartbeat) и ключевых зависимостей, где это дёшево.
+Зависший, но не упавший процесс должен быть перезапущен оркестратором.
+
+Почему — liveness по «процесс запущен» не отличает зависание от работы и требует ручного ребута.
+Эталон — `kanalveschaniya/src/infrastructure/presentation/health-server.ts`.
+
+Исключения — нет.

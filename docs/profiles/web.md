@@ -6,11 +6,17 @@
 
 ```
 src/
-├── application/        # юс-кейсы, порты, репозитории (интерфейсы), entities
-├── infrastructure/     # адаптеры портов, реализации репозиториев
-├── presentation/       # view model, компоненты, хуки, стили
-├── composition-root.ts # сборка зависимостей
-└── entrypoints/        # монтирование страницы, debug
+├── application/            # юс-кейсы, порты, репозитории (интерфейсы), entities,
+│                           # mappers/ и shared/ — без I/O
+├── infrastructure/         # адаптеры портов, реализации репозиториев
+├── presentation/           # view model, компоненты, хуки, стили
+├── composition/            # сборка: один модуль на слой + root.module.ts, index.ts — баррель
+│   ├── infrastructure.module.ts
+│   ├── application.module.ts
+│   ├── presentation.module.ts
+│   ├── root.module.ts
+│   └── index.ts
+└── entrypoints/            # монтирование страницы, debug
 ```
 
 Слой без собственности (например, `domain`) не заводится «для полноты»: модель редактора живёт

@@ -1,0 +1,87 @@
+# Имена и структура
+
+## arch-nam-01 — `kebab-case.scope.ext`
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** eslint-plugin-check-file
+**Since:** 0.1.0
+
+Имя файла — `kebab-case.scope.ext`, где скоуп говорит, что это за файл. Список скоупов закрытый:
+неизвестный скоуп — ошибка, а не пропуск. Каждый скоуп привязан к директории:
+`*.entity.ts` → `application/entities/`, `*.use-case.ts` → `application/use-cases/`,
+`*.port.ts` → `application/ports/`, `*.adapter.ts` → `infrastructure/adapters/`,
+`*.repository.ts` → `application/repositories/` и `infrastructure/repositories/`,
+`*.mapper.ts` → `application/mappers/`, `*.util.ts` → `application/shared/` и `presentation/`,
+`*.store.svelte.ts` → `presentation/state/`, `*.hook.ts` → `presentation/hooks/`,
+`*.component.svelte` → `presentation/components/`, `*.layout.svelte` → `presentation/layouts/`,
+`*.module.ts` → `composition/`, `*.entrypoint.*` → `entrypoints/`.
+
+Почему — скоуп и дерево проверяют друг друга: файл знает свою роль, директория — свой набор ролей.
+Эталон — `xtc-toaster/packages/web/eslint.config.js` (`SCOPES`, `SCOPE_DIRS`).
+
+Исключения — `index.ts`, `main.ts`, `root.module.ts` в `composition/`.
+
+## arch-nam-02 — Тесты
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** review
+**Since:** 0.1.0
+
+Unit-тест лежит рядом с кодом: `<name>.test.ts`. Интеграционный тест границы (реальный сервер, БД,
+файлы) — в `tests/` проекта. Имя теста повторяет имя проверяемого файла.
+
+Почему — при чтении кода видно, что он покрыт; интеграционный шум не смешивается с unit.
+Эталоны — `xtc-toaster/packages/web/src/application/use-cases/*/*.test.ts`,
+`xtc-toaster/packages/server/tests/server.test.ts`.
+
+Исключения — общий harness для интеграционных тестов — `tests/harness.ts`.
+
+## arch-nam-03 — Баррель на директорию
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** review
+**Since:** 0.1.0
+
+Директория с публичной поверхностью имеет `index.ts`. Компонент — default-экспорт, поэтому в барреле
+он реэкспортируется явно: `export { default as X } from "./x.component.svelte";`. `export *` для
+default-экспортов не работает.
+
+Почему — у директории одна дверь; иначе импорты зависят от её внутренней раскладки.
+Эталон — `xtc-toaster/packages/web/src/presentation/components/index.ts`.
+
+Исключения — нет.
+
+## arch-nam-04 — Импорты между слоями — через баррели
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** eslint-plugin-import-x
+**Since:** 0.1.0
+
+Между слоями импорт идёт через баррель слоя; внутри `presentation` и `infrastructure` — через
+`index.ts` директории. Глубокие относительные пути через границу слоя запрещены.
+`application` компонует свои модули напрямую (баррель на себя замкнул бы цикл).
+
+Почему — границу видно в импорте, а перенос файла внутри слоя не ломает потребителей.
+Эталон — `xtc-toaster/packages/web/eslint.config.js` (`import-x/no-internal-modules`).
+
+Исключения — нет.
+
+## arch-nam-05 — Один модуль — одна ответственность
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** review
+**Since:** 0.1.0
+
+Файл заметно больше ~400 строк или с несколькими публичными классами — сигнал делить по
+ответственности, а не по строкам. Границы деления — сценарий, сущность, порт, а не «часть 1 / часть 2».
+
+Почему — большой файл скрывает несколько ролей и обрастает исключениями; деление по строкам создаёт
+связность без границы. Эталон — `xtc-toaster/packages/web/src/presentation/state/editor.store.svelte.ts`
+(был 1095 строк, распилен по юс-кейсам и хукам на этапах 3–6).
+
+Исключения — нет.

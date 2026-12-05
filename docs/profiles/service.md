@@ -7,16 +7,18 @@
 ```
 src/
 ├── domain/             # типы, инварианты, доменные интерфейсы
-├── application/        # юс-кейсы, порты, репозитории (интерфейсы)
+├── application/        # юс-кейсы, порты, репозитории (интерфейсы), mappers/, shared/
 ├── infrastructure/
 │   ├── adapters/       # реализации портов (внешние API, файлы, очереди)
 │   ├── repositories/   # реализации репозиториев (БД)
 │   ├── db/             # открытие БД, схема, миграции
-│   ├── presentation/   # driving-адаптеры: HTTP, бот, health
+│   ├── presentation/   # входящие адаптеры: HTTP, бот, health
 │   └── workers/        # циклы обработки очереди
-├── config.ts           # единственное чтение process.env
+├── composition/        # infrastructure.module.ts → application.module.ts →
+│                       # presentation.module.ts, root.module.ts, index.ts
+├── config.ts           # единственное чтение process.env, схема и валидация
 ├── logger.ts           # единственный логгер
-└── main.ts             # composition root
+└── main.ts             # конфиг → composeApp → lifecycle
 ```
 
 `domain` здесь — контракты ядра (типы + порты) и только при реальной потребности; entity/value
@@ -26,11 +28,11 @@ object ради паттерна не заводятся.
 
 Действуют `bnd`, `uc`, `nam`, `rel`, `txt`, `db`, `doc`, `tst`, `ver`. Дополнительно:
 
-- driving и driven адаптеры различаются, даже если технология одна: Telegram-бот вызывает
-  юс-кейсы, Telegram-канал реализует порт.
-- У каждой стадии обработки задачи свой retry-бюджет и backoff; артефакт стадии сохраняется, чтобы
-  повтор не переделывал предыдущую.
-- Startup recovery обязателен: задача, оставшаяся `processing` после падения, не теряется.
+- входящие и исходящие адаптеры различаются, даже если технология одна: Telegram-бот вызывает
+  юс-кейсы, Telegram-канал реализует порт;
+- у каждой стадии обработки задачи свой retry-бюджет и backoff; артефакт стадии сохраняется, чтобы
+  повтор не переделывал предыдущую;
+- startup recovery обязателен: задача, оставшаяся `processing` после падения, не теряется;
 - `/healthz` проверяет живость event loop и зависимостей, где это дёшево.
 
 Эталон — `kanalveschaniya`, `src/`; ещё один — `xtc-toaster`, `packages/server/src`.

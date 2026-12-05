@@ -1,0 +1,136 @@
+# Юс-кейсы, порты и адаптеры
+
+## arch-uc-01 — Один юс-кейс = одна операция
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** review + eslint-plugin-check-file
+**Since:** 0.1.0
+
+Юс-кейс — класс с единственным публичным `execute`. Связанные шаги — приватные методы, файл — один.
+Форма одна на проект: класс с `execute`, без фабрик и «функций-юс-кейсов».
+
+Почему — одинаковая форма делает сценарии находимыми и одинаково тестируемыми; смешанные формы
+заставляют помнить, что где. Эталон —
+`xtc-toaster/packages/web/src/application/use-cases/graph/move-nodes.use-case.ts`.
+
+Исключения — нет.
+
+## arch-uc-02 — Зависимости инжектятся
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** review
+**Since:** 0.1.0
+
+Зависимости приходят в конструктор (порты, репозитории, чистые помощники). Юс-кейс не создаёт
+адаптеры и не читает глобальное состояние. Тест подменяет зависимость фейком.
+
+Почему — иначе сценарий нельзя проверить без БД, сети и браузера.
+Эталон — `xtc-toaster/packages/web/src/application/use-cases/history/undo.use-case.ts`.
+
+Исключения — нет.
+
+## arch-uc-03 — Тест рядом с юс-кейсом
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** review
+**Since:** 0.1.0
+
+Один файл теста на юс-кейс, рядом с ним: `<name>.use-case.test.ts`. Общий сценарий проверяется
+через фейки портов, а не через реальный адаптер.
+
+Почему — тест переезжает вместе с юс-кейсом и виден при его чтении.
+Эталон — `xtc-toaster/packages/web/src/application/use-cases/graph/connect-link.use-case.test.ts`.
+
+Исключения — интеграционный сценарий может жить в `tests/` проекта.
+
+## arch-uc-04 — Порт принадлежит вызывающему
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** review
+**Since:** 0.1.0
+
+Интерфейс порта объявляется в `application` — там, откуда его вызывают. `domain` владеет
+интерфейсом только если домен использует его сам (например, репозиторий агрегата). Реализация —
+в `infrastructure`.
+
+Почему — DIP: контракт диктует вызывающий, а не адаптер; иначе форма порта определяется удобством
+Telegram или БД. Решение принято 05.12.2026; `kanalveschaniya` пока держит порты в `domain` — это
+записанное отступление, не образец. Эталон —
+`xtc-toaster/packages/web/src/application/ports/image-upload.port.ts`.
+
+Исключения — нет.
+
+## arch-uc-05 — Репозиторий ≠ порт
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** eslint-plugin-check-file
+**Since:** 0.1.0
+
+Репозиторий хранит состояние домена и объявляется в `application/repositories/*.repository.ts`.
+Порт описывает внешнюю службу и объявляется в `application/ports/*.port.ts`. Реализации —
+`infrastructure/repositories/*` и `infrastructure/adapters/*`.
+
+Почему — у них разная природа: репозиторий отвечает за данные, порт — за действие наружу; смешение
+делает хранение неотличимым от вызова API. Эталон —
+`xtc-toaster/packages/web/src/application/repositories/editor.repository.ts`,
+`packages/web/src/application/ports/render-socket.port.ts`.
+
+Исключения — нет.
+
+## arch-uc-06 — Адаптер реализует один порт
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** review
+**Since:** 0.1.0
+
+Один адаптер — один порт или репозиторий. Общий технический помощник двух адаптеров (клиент API,
+сериализация) — отдельный модуль, порт не реализует.
+
+Почему — иначе порт и адаптер перестают быть парой, а замена одной реализации тянет чужую.
+Эталон — `kanalveschaniya/src/infrastructure/adapters/telegram-client/send-media.ts` (общий помощник
+двух Telegram-адаптеров).
+
+Исключения — нет.
+
+## arch-uc-07 — Юс-кейс — оркестратор без состояния
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** review
+**Since:** 0.1.0
+
+Юс-кейс оркестрирует: читает через репозиторий или порт, вызывает доменные методы, просит записать.
+Логика сценария — порядок, fan-out, границы операции, ретраи стадии — живёт в нём. Он не владеет
+изменяемым состоянием между вызовами (в полях только зависимости) и не лезет во внутренности
+хранилища: ни SQL, ни `fs`, ни сокета, даже «одной строкой».
+
+Почему — состояние в юс-кейсе нельзя ни перезапустить, ни распараллелить, а прямой I/O обходит
+порт и тесты. В `kanalveschaniya` домен тонкий, поэтому бизнес-логика законно лежит в юс-кейсе.
+Эталон — `kanalveschaniya/src/application/download-job.ts`,
+`xtc-toaster/packages/web/src/application/use-cases/graph/delete-nodes.use-case.ts`.
+
+Исключения — нет.
+
+## arch-uc-08 — В `use-cases/` только юс-кейсы
+
+**Status:** draft
+**Applies to:** all
+**Enforced by:** eslint-plugin-check-file
+**Since:** 0.1.0
+
+Маппинг между внешним форматом и моделью — `application/mappers/*.mapper.ts`. Чистый помощник
+`application` — `application/shared/*.util.ts`. Файл без скоупа юс-кейса в `use-cases/` — нарушение,
+а не исключение в конфиге линтера.
+
+Почему — директория должна отвечать на вопрос «какие сценарии есть», а список исключений в конфиге
+растёт молча. Решение принято 05.12.2026 (вариант б). Эталон —
+`xtc-toaster/packages/web/src/application/mappers/flow.mapper.ts`,
+`packages/web/src/application/shared/link.util.ts`.
+
+Исключения — нет.
