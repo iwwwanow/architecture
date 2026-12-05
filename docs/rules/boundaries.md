@@ -9,7 +9,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** eslint-plugin-boundaries
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 `presentation` и `infrastructure` зависят от `application`, `application` — от `domain`. Обратное
 направление и импорты между соседними слоями запрещены. Между слоями — только через баррель слоя.
@@ -24,7 +24,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 `domain` — модель и инварианты, без I/O. `application` — сценарии над моделью. `infrastructure` —
 адаптеры и хранилища. `presentation` — UI и входящие адаптеры. Слой без собственности не заводится
@@ -41,7 +41,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** eslint-plugin-import-x (no-extraneous-dependencies)
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 `domain` не имеет внешних рантайм-зависимостей: только свои файлы и type-only импорты чистых типов.
 `application` не знает I/O, фреймворков и платформенных API: ни ORM, ни HTTP, ни UI-библиотек, ни
@@ -57,7 +57,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** eslint-plugin-boundaries + eslint-plugin-import-x
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Слой — директория (при необходимости — пакет workspace) с одним баррелем. Снаружи импорт только
 через него; глубокие пути и внутренние файлы недоступны. Компонент с default-экспортом
@@ -75,7 +75,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** eslint-plugin-boundaries + review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Конкретные реализации выбираются только в `src/composition/`:
 
@@ -99,7 +99,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Адаптер классифицируется по направлению управления:
 
@@ -119,7 +119,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Правило принадлежит `application`, если оно нужно серверу или другому клиенту либо меняет артефакт
 (файл, картинку, состояние домена). Правило только показа и управления (подписи, порядок каналов,

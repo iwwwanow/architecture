@@ -5,7 +5,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review + eslint-plugin-check-file
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Юс-кейс — класс с единственным публичным `execute`. Связанные шаги — приватные методы, файл — один.
 Форма одна на проект: класс с `execute`, без фабрик и «функций-юс-кейсов».
@@ -21,7 +21,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Зависимости приходят в конструктор (порты, репозитории, чистые помощники). Юс-кейс не создаёт
 адаптеры и не читает глобальное состояние. Тест подменяет зависимость фейком.
@@ -36,7 +36,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Один файл теста на юс-кейс, рядом с ним: `<name>.use-case.test.ts`. Общий сценарий проверяется
 через фейки портов, а не через реальный адаптер.
@@ -51,7 +51,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Интерфейс порта объявляется в `application` — там, откуда его вызывают. `domain` владеет
 интерфейсом только если домен использует его сам (например, репозиторий агрегата). Реализация —
@@ -69,7 +69,7 @@ Telegram или БД. Решение принято 05.12.2026; `kanalveschaniya
 **Status:** draft
 **Applies to:** all
 **Enforced by:** eslint-plugin-check-file
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Репозиторий хранит состояние домена и объявляется в `application/repositories/*.repository.ts`.
 Порт описывает внешнюю службу и объявляется в `application/ports/*.port.ts`. Реализации —
@@ -87,7 +87,7 @@ Telegram или БД. Решение принято 05.12.2026; `kanalveschaniya
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Один адаптер — один порт или репозиторий. Общий технический помощник двух адаптеров (клиент API,
 сериализация) — отдельный модуль, порт не реализует.
@@ -103,7 +103,7 @@ Telegram или БД. Решение принято 05.12.2026; `kanalveschaniya
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Юс-кейс оркестрирует: читает через репозиторий или порт, вызывает доменные методы, просит записать.
 Логика сценария — порядок, fan-out, границы операции, ретраи стадии — живёт в нём. Он не владеет
@@ -122,7 +122,7 @@ Telegram или БД. Решение принято 05.12.2026; `kanalveschaniya
 **Status:** draft
 **Applies to:** all
 **Enforced by:** eslint-plugin-check-file
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Маппинг между внешним форматом и моделью — `application/mappers/*.mapper.ts`. Чистый помощник
 `application` — `application/shared/*.util.ts`. Файл без скоупа юс-кейса в `use-cases/` — нарушение,

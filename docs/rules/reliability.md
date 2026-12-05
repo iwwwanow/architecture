@@ -7,7 +7,7 @@
 **Status:** draft
 **Applies to:** service
 **Enforced by:** review + тест конфига
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Конфиг читается один раз в entrypoint и валидируется схемой (`zod` или явный парсер). Отсутствие
 обязательного значения, неверный тип, опечатка — падение на старте, а не `NaN` в середине работы.
@@ -25,7 +25,7 @@ coercion, тип выводится из неё.
 **Status:** draft
 **Applies to:** service
 **Enforced by:** review + тест redaction
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Один логгер на проект. Все аргументы проходят через redaction; секрет регистрируется явно. Сырой
 объект ошибки не печатается: URL с токеном живёт в поле `path`. В `domain`/`application` нет
@@ -41,7 +41,7 @@ coercion, тип выводится из неё.
 **Status:** draft
 **Applies to:** service
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 `unhandledRejection` логируется, процесс продолжает работу. `uncaughtException` логируется и
 завершается с кодом 1. Оба обработчика идут через логгер, а не через обработчик рантайма по
@@ -57,7 +57,7 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 **Status:** draft
 **Applies to:** service
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Долгая работа — явная машина состояний. У каждой стадии свой счётчик попыток и backoff; артефакт
 стадии сохраняется, чтобы повтор не переделывал предыдущую. Переходы — только через репозиторий.
@@ -73,7 +73,7 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 **Status:** draft
 **Applies to:** service
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Ошибка классифицируется: retryable или permanent. Permanent (404, DRM, превышен лимит) сразу
 переводит задачу в `failed` с причиной из enum, не тратя попытки. У внешнего вызова есть таймаут.
@@ -89,7 +89,7 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 **Status:** draft
 **Applies to:** service
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Задача, оставшаяся в in-flight состоянии после падения, восстанавливается на старте и считается
 попыткой. Потерянных задач нет: либо возврат в очередь, либо `failed` после исчерпания попыток.
@@ -104,7 +104,7 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 **Status:** draft
 **Applies to:** service
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Перед повтором проверяется, не выполнен ли уже side effect: файл сохранён, сообщение отправлено,
 запись создана. Повтор не должен дублировать результат.
@@ -119,7 +119,7 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 **Status:** draft
 **Applies to:** service
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 `/healthz` проверяет живость event loop (heartbeat) и ключевых зависимостей, где это дёшево.
 Зависший, но не упавший процесс должен быть перезапущен оркестратором.

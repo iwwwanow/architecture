@@ -39,7 +39,7 @@
 **Status:** draft
 **Applies to:** web, service, lib
 **Enforced by:** eslint-plugin-boundaries
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Правило — одно-два предложения.
 

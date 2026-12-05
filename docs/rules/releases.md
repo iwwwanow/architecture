@@ -5,7 +5,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** semantic-release
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Коммиты — `type(scope): description`. `fix` — patch, `feat` — minor, breaking change — major.
 Версия и changelog создаются из коммитов, а не правятся руками.
@@ -20,7 +20,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Пакеты, которые деплоятся одним образом или сервисом, имеют общую версию (все `0.0.0`, версия — у
 корня). Собственный semver пакет получает только когда начинает деплоиться отдельно.
@@ -36,7 +36,7 @@
 **Status:** draft
 **Applies to:** all
 **Enforced by:** review
-**Since:** 0.1.0
+**Since:** 1.0.0
 
 Формат данных, который ломается без миграции, версионируется отдельно от приложения. До 1.0 формат
 ломается свободно; после — версия `+1` и миграция. В 0.x breaking-изменение допустимо, но выпускается
