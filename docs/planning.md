@@ -5,7 +5,7 @@
 - [x] Ревью первого списка правил.
 - [x] Записать правила в `docs/rules/` (47, статус `draft`).
 - [x] Создать `iwwwanow/architecture`, включить release-workflow.
-- [x] Канонический скилл `architecture-audit` + глобальная копия в `~/.agents/skills`.
+- [x] Скилл `architecture-audit` в `~/.agents/skills` (private) — читает правила отсюда.
 - [x] Мигрировать `xtc-toaster` на `composition/` (профиль `web`), сослаться на плейбук в
       `packages/web/AGENTS.md`.
 

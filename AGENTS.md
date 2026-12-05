@@ -12,7 +12,8 @@
 - `docs/adoption.md` — порядок внедрения в проект;
 - `docs/profiles/` — какие правила действуют для `web`, `service`, `lib`;
 - `docs/planning.md` — текущие задачи плейбука;
-- `skills/architecture-audit/SKILL.md` — канонический скилл аудита проекта против плейбука;
+- скилл аудита `architecture-audit` живёт в `~/.agents/skills/` (репозиторий `private`) и читает
+  правила отсюда;
 - `scripts/` — проверка правил и генерация индекса.
 
 ## Как менять
