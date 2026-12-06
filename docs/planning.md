@@ -15,18 +15,37 @@
       формулировки и профили — `docs/backlog/2026-12-06_playbook-review-decisions.md`.
 - [ ] Отрефакторить `packages/server` у `xtc-toaster` под профиль `service` — первая проверка на
       другой природе кода; каждое трение — правка правила.
-- [ ] Привести `kanalveschaniya` к правилам (отступления не записываем) —
-      `iwwwanow_kanalveschaniya/docs/backlog/2026-12-06_playbook-refactor.md`.
+- [x] Привести `kanalveschaniya` к профилю `service`: слои, имена, локализация, логгер, store —
+      ветка `refactor/architecture-audit`; правила обновлены под её решения (см. «Решения 06.12»).
+- [ ] `kanalveschaniya`: записать отступление `tst-01` (линтера нет) с датой и условием снятия,
+      перевести тесты юс-кейсов на фейки (`uc-03`, `tst-04`), добавить таймауты (`rel-05`).
 - [ ] Прогнать `architecture-audit` на `xtc-toaster` и `kanalveschaniya`, решения по найденному
       зафиксировать.
 - [x] `@iwwwanow/eslint-config` — пакет в `packages/eslint-config` (профиль `web`), опубликован
       `1.1.0` в GitHub Packages; `xtc-toaster/packages/web` переведён на него.
-- [ ] Подключить `@iwwwanow/eslint-config` в `kanalveschaniya` (профиль `service`), когда в пакете
-      появится экспорт `service`: сначала расширить `arch-nam-01` под service-файлы (`redact.ts`,
-      `db/*`, `presentation/*`, `workers/*`), выпустить 1.2.0, затем конфиг и `lint`-гейт в CI бота.
+- [ ] Подключить `@iwwwanow/eslint-config` в `kanalveschaniya` (профиль `service`): экспорт
+      `service` из пакета (скоупы `nam-01` уже расширены), затем конфиг и `lint`-гейт в CI бота.
       До этого `bnd`/`nam` там держатся на ревью.
 - [x] Указатель на плейбук и граница «только личные проекты» в `private/.agents/AGENTS.md`
       (раздел «Architecture playbook», 05.12).
+
+## Решения 06.12 (после `kanalveschaniya`)
+
+- [x] `presentation` — верхний слой `src/`; входящий адаптер — `handler` (событие) или `transport`
+      (соединение), исходящий — только `.adapter.ts` (`bnd-06`, `nam-01`).
+- [x] Логгер — порт в `application` + один адаптер; redaction на записи, реестр секретов — в
+      infrastructure (`rel-02`). Модуля `src/logger.ts` больше нет.
+- [x] Локализация — по потребителям: web — `presentation/localization/`, service —
+      `application/localization/` (`txt-01`).
+- [x] Хранилище одного адаптера — `*.store.ts` в `infrastructure/repositories/`, не репозиторий
+      (`uc-05`, `nam-01`).
+- [x] `/healthz` — liveness event loop; проверка зависимости только с реакцией на сигнал (`rel-08`).
+- [x] `Enforced by` у `bnd`/`nam`/`uc`: линтер указан для web, для service/lib — `review`, пока нет
+      конфига.
+- [ ] Унифицировать имя загрузчика локали: `localization.util.ts` (web) против `t.localization.ts`
+      (service); после переименования в `xtc-toaster` обновить эталон `txt-01`.
+- [ ] Свести дубли: `nam-02`/`uc-03` (имя и место теста), `bnd-05`/`bnd-08` (`main.ts`),
+      `doc-03`/`doc-04` (где живёт правило); решение — через `deprecated`, ID не переиспользовать.
 
 ## Открытые вопросы
 

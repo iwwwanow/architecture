@@ -6,14 +6,19 @@
 
 ```
 src/
-├── domain/             # типы, инварианты, доменные интерфейсы
-├── application/        # юс-кейсы, порты, репозитории (интерфейсы), mappers/, shared/
+├── domain/             # типы, инварианты, доменные интерфейсы; имена по понятию, без скоупа
+├── application/
+│   ├── ports/          # контракты наружу
+│   ├── repositories/   # контракты состояния домена
+│   ├── use-cases/      # сценарии, один публичный execute
+│   ├── shared/         # чистые помощники (*.util.ts)
+│   └── localization/   # тексты, которые читают presentation и исходящий адаптер
 ├── infrastructure/
-│   ├── adapters/       # реализации портов (внешние API, файлы, очереди)
-│   ├── repositories/   # реализации репозиториев (БД)
-│   ├── db/             # открытие БД, схема, миграции
-│   └── workers/        # циклы обработки очереди
-├── presentation/       # входящие адаптеры: бот, HTTP, health
+│   ├── adapters/       # реализации портов; shared/ — помощники без порта (*.helper.ts)
+│   ├── repositories/   # реализации репозиториев; *.store.ts — хранилище одного адаптера
+│   ├── db/             # *.db.ts, schema/*.schema.ts, utils/*.util.ts, миграции
+│   └── workers/        # циклы обработки очереди (*.worker.ts)
+├── presentation/       # входящие адаптеры: handlers/ (событие), transport/ (соединение), utils/
 ├── composition/        # infrastructure.module.ts → application.module.ts →
 │                       # presentation.module.ts, root.module.ts, index.ts
 ├── config.ts           # единственное чтение process.env, схема и валидация
@@ -32,6 +37,7 @@ object ради паттерна не заводятся.
 - у каждой стадии обработки задачи свой retry-бюджет и backoff; артефакт стадии сохраняется, чтобы
   повтор не переделывал предыдущую;
 - startup recovery обязателен: задача, оставшаяся `processing` после падения, не теряется;
-- `/healthz` проверяет живость event loop и зависимостей, где это дёшево.
+- `/healthz` проверяет живость event loop; проверка зависимости добавляется, только если за сигналом
+  следует перезапуск или выход процесса.
 
 Эталон — `kanalveschaniya`, `src/`; ещё один — `xtc-toaster`, `packages/server/src`.

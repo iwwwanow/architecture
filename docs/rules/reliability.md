@@ -142,11 +142,15 @@ enum), `src/application/use-cases/download-job.use-case.ts`,
 **Enforced by:** review
 **Since:** 1.0.0
 
-`/healthz` проверяет живость event loop (heartbeat) и ключевых зависимостей, где это дёшево.
-Зависший, но не упавший процесс должен быть перезапущен оркестратором.
+`/healthz` проверяет живость event loop (heartbeat). Проверка зависимости добавляется, только если за
+сигналом следует действие: оркестратор перезапускает по `unhealthy` или процесс сам выходит с
+ненулевым кодом. Сигнал, который никто не обрабатывает, — ложное спокойствие, а не health. Зависший,
+но не упавший процесс должен быть перезапущен.
 
-Почему — liveness по «процесс запущен» не отличает зависание от работы и требует ручного ребута.
-Эталон — `kanalveschaniya/src/presentation/handlers/health.handler.ts`.
+Почему — liveness по «процесс запущен» не отличает зависание от работы и требует ручного ребута;
+проверка БД без реакции на `unhealthy` ничего не лечит —
+`kanalveschaniya/docs/backlog/2026-10-15_healthz-no-db-check-docker-no-restart.md`. Эталон —
+`kanalveschaniya/src/presentation/handlers/health.handler.ts`.
 
 Исключения — нет.
 

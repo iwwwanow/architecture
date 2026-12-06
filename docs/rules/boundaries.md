@@ -8,7 +8,7 @@
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-boundaries
+**Enforced by:** eslint-plugin-boundaries (web); review (service, lib)
 **Since:** 1.0.0
 
 `presentation` и `infrastructure` зависят от `application`, `application` — от `domain`. Обратное
@@ -40,7 +40,7 @@
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-import-x (no-extraneous-dependencies)
+**Enforced by:** review
 **Since:** 1.0.0
 
 `domain` не имеет внешних рантайм-зависимостей: только свои файлы и type-only импорты чистых типов.
@@ -56,7 +56,7 @@
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-boundaries + eslint-plugin-import-x
+**Enforced by:** eslint-plugin-boundaries + eslint-plugin-import-x (web); review (service, lib)
 **Since:** 1.0.0
 
 Слой — директория (при необходимости — пакет workspace) с одним баррелем. Снаружи импорт только
@@ -74,7 +74,7 @@
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-boundaries + review
+**Enforced by:** eslint-plugin-boundaries (web) + review
 **Since:** 1.0.0
 
 Конкретные реализации выбираются только в `src/composition/`:
@@ -90,9 +90,9 @@
 Почему — одно место выбора реализаций; иначе `new` конкретного адаптера расползается по коду, а тесты
 собирают другой граф, чем прод. Эталон — `xtc-toaster/packages/web/src/composition/`.
 
-Если собирать нечего (служба из чистых функций), `composition/` сводится к `root.module.ts`; пустые
-модули слоёв не заводятся. Деление модуля по фичам допустимо только внутри `composition/` и только
-когда файл перестал читаться.
+Исключения — если собирать нечего (служба из чистых функций), `composition/` сводится к
+`root.module.ts`; пустые модули слоёв не заводятся. Деление модуля по фичам допустимо только внутри
+`composition/` и только когда файл перестал читаться.
 
 ## arch-bnd-06 — Входящие и исходящие адаптеры различаются
 
@@ -112,9 +112,11 @@
 видно и по имени: `.adapter.ts` — только исходящий, он реализует порт. Входящий адаптер живёт в
 `presentation/` и называется по роли: `handler` — что делать с событием (`presentation/handlers/`),
 `transport` — жизненный цикл соединения (`presentation/transport/`), `component` — UI. `transport` —
-не отдельный процесс и не адаптер: он держит соединение и передаёт события хендлеру. Эталон —
-`kanalveschaniya/src/presentation/transport/telegram.transport.ts` (входящий) против
-`src/infrastructure/adapters/telegram-channel-cache.adapter.ts` (исходящий): оба Telegram, разные роли.
+не отдельный процесс и не адаптер: он держит соединение и передаёт события хендлеру. Почему — одна
+технология в двух ролях: смешение прячет направление вызова, и границу нельзя проверить ни глазом, ни
+линтером. Эталон — `kanalveschaniya/src/presentation/transport/telegram.transport.ts` (входящий)
+против `src/infrastructure/adapters/telegram-channel-cache.adapter.ts` (исходящий): оба Telegram,
+разные роли.
 
 Исключения — нет.
 
@@ -138,7 +140,7 @@ playhead, жест мышью) — `presentation`.
 
 **Status:** draft
 **Applies to:** web, service
-**Enforced by:** eslint-plugin-boundaries
+**Enforced by:** eslint-plugin-boundaries (web); review (service)
 **Since:** 1.1.0
 
 `entrypoints` импортирует `composition` и слои через барьеры, а сам не импортируется никем.

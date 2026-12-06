@@ -4,7 +4,7 @@
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** review + eslint-plugin-check-file
+**Enforced by:** review + eslint-plugin-check-file (web)
 **Since:** 1.0.0
 
 Юс-кейс — класс с единственным публичным `execute`. Связанные шаги — приватные методы, файл — один.
@@ -68,7 +68,7 @@ Telegram или БД. Решение принято 05.12.2026. Порт, объ
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-check-file
+**Enforced by:** eslint-plugin-check-file (web); review
 **Since:** 1.0.0
 
 Репозиторий хранит состояние домена и объявляется в `application/repositories/*.repository.ts`.
@@ -130,7 +130,7 @@ Telegram или БД. Решение принято 05.12.2026. Порт, объ
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-check-file
+**Enforced by:** eslint-plugin-check-file (web); review
 **Since:** 1.0.0
 
 Маппинг между внешним форматом и моделью — `application/mappers/*.mapper.ts`. Чистый помощник
