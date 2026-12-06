@@ -22,7 +22,10 @@ jobs:
         with:
           bun-version: latest
 
-      # no dependencies yet: rules consistency, the generated index and relative links
+      # no dependencies yet: parser and validator tests, rules consistency, generated index, links
+      - name: Test
+        run: bun test
+
       - name: Check
         run: bun run check
 
