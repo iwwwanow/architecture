@@ -24,4 +24,5 @@ src/
 - недетерминизм (`Math.random`, время, порядок файлов) изолирован и назван в документации;
 - тяжёлые пайплайны проверяются golden-снапшотами; обновление снапшота — осознанный коммит.
 
-Эталон — `xtc-toaster`, `packages/lib` (`src/main.ts`, `domain/`, `infrastructure/`).
+Эталон — `xtc-toaster`, `packages/lib` (`main.ts`, `domain/`, `infrastructure/`, `tests/`); пакет
+пока в корне, без `src/` — расхождение с деревом выше, долг.

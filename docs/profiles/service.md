@@ -40,4 +40,5 @@ object ради паттерна не заводятся.
 - `/healthz` проверяет живость event loop; проверка зависимости добавляется, только если за сигналом
   следует перезапуск или выход процесса.
 
-Эталон — `kanalveschaniya`, `src/`; ещё один — `xtc-toaster`, `packages/server/src`.
+Эталон — `kanalveschaniya`, `src/`; `xtc-toaster/packages/server` — долг до рефакторинга: там ещё
+`infrastructure/presentation/` и `repository/`.
