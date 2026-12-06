@@ -19,8 +19,9 @@
       `iwwwanow_kanalveschaniya/docs/backlog/2026-12-06_playbook-refactor.md`.
 - [ ] Прогнать `architecture-audit` на `xtc-toaster` и `kanalveschaniya`, решения по найденному
       зафиксировать.
-- [ ] Вынести общий `@iwwwanow/eslint-config` (границы, имена, скоупы) в пакет с версией:
-      сборка и публикация в GitHub Packages через GitHub Actions, проекты подключают из реестра.
+- [ ] `@iwwwanow/eslint-config` — пакет собран в `packages/eslint-config` (профиль `web`), релиз —
+      semantic-release в GitHub Packages. Осталось: открыть репозиторий, слить в `master`, проверить
+      публикацию версии; затем перевести проекты на пакет.
 - [x] Указатель на плейбук и граница «только личные проекты» в `private/.agents/AGENTS.md`
       (раздел «Architecture playbook», 05.12).
 

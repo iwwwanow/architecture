@@ -1,6 +1,6 @@
 name: Release
 
-# any branch → check; master → check → semantic-release (tag + GitHub Release)
+# any branch → check; master → check → semantic-release (tag + GitHub Release + npm package to GitHub Packages)
 on:
   push:
     branches:
@@ -10,6 +10,7 @@ permissions:
   contents: write
   issues: write
   pull-requests: write
+  packages: write
 
 jobs:
   check:
@@ -22,7 +23,10 @@ jobs:
         with:
           bun-version: latest
 
-      # no dependencies yet: parser and validator tests, rules consistency, generated index, links
+      # eslint-config is a workspace package: tests import its plugins
+      - name: Install
+        run: bun install --frozen-lockfile
+
       - name: Test
         run: bun test
 
@@ -45,6 +49,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: lts/*
+          registry-url: https://npm.pkg.github.com
+          scope: "@iwwwanow"
 
       - name: Release
         id: release
@@ -59,3 +65,4 @@ jobs:
             @semantic-release/git
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
