@@ -8,8 +8,8 @@ const INDEX_FILE = join(RULES_DIR, "index.md");
 
 const errors: string[] = [];
 
-const rules = loadRules(RULES_DIR, ROOT);
-errors.push(...validateRules(rules));
+const { rules, errors: parseErrors } = loadRules(RULES_DIR, ROOT);
+errors.push(...parseErrors, ...validateRules(rules));
 
 // The index is generated: a stale index means someone edited rules without running `bun run rules:index`.
 const indexMarkers = /<!-- rules:start -->[\s\S]*?<!-- rules:end -->/;

@@ -22,6 +22,8 @@ const ID_RE = /^arch-([a-z]+)-(\d{2})$/;
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
 const FIELD_RE = /^\*\*(Status|Applies to|Enforced by|Since):\*\*\s*(.*)$/;
 const HEADING_RE = /^##\s+(arch-[a-z]+-\d{2})\s+—\s+(.+)$/;
+/** Any `## arch-…` line is meant to be a rule heading, even when it is malformed. */
+const RULE_HEADING_RE = /^##\s+arch-/;
 
 export interface Rule {
   id: string;
@@ -33,15 +35,21 @@ export interface Rule {
   body: string;
 }
 
+export interface ParseResult {
+  rules: Rule[];
+  errors: string[];
+}
+
 function sectionBody(lines: string[]): string {
   return lines.join("\n").trim();
 }
 
-export function parseRulesFile(absPath: string, repoRoot: string): Rule[] {
+export function parseRulesFile(absPath: string, repoRoot: string): ParseResult {
   const content = readFileSync(absPath, "utf8");
   const file = relative(repoRoot, absPath).split("\\").join("/");
   const lines = content.split("\n");
   const rules: Rule[] = [];
+  const errors: string[] = [];
   const group = basename(absPath, ".md");
 
   let current: { id: string; title: string; lines: string[] } | null = null;
@@ -58,31 +66,44 @@ export function parseRulesFile(absPath: string, repoRoot: string): Rule[] {
     current = null;
   };
 
-  for (const line of lines) {
+  lines.forEach((line, index) => {
     const heading = HEADING_RE.exec(line);
     if (heading) {
       flush();
       current = { id: heading[1], title: heading[2].trim(), lines: [] };
-      continue;
+      return;
+    }
+    if (RULE_HEADING_RE.test(line)) {
+      // A malformed heading used to disappear silently, taking the rule out of the index.
+      errors.push(
+        `${file}:${index + 1}: заголовок не по формату \`## arch-<group>-<nn> — Название\` — "${line.trim()}"`,
+      );
+      flush();
+      return;
     }
     if (current) {
       if (/^##\s+/.test(line)) {
         flush();
-        continue;
+        return;
       }
       current.lines.push(line);
     }
-  }
+  });
   flush();
 
-  return rules;
+  return { rules, errors };
 }
 
-export function loadRules(rulesDir: string, repoRoot: string): Rule[] {
-  return readdirSync(rulesDir)
+export function loadRules(rulesDir: string, repoRoot: string): ParseResult {
+  const parsed = readdirSync(rulesDir)
     .filter((name) => name.endsWith(".md") && name !== "index.md" && !name.startsWith("_"))
     .sort()
-    .flatMap((name) => parseRulesFile(join(rulesDir, name), repoRoot));
+    .map((name) => parseRulesFile(join(rulesDir, name), repoRoot));
+
+  return {
+    rules: parsed.flatMap((result) => result.rules),
+    errors: parsed.flatMap((result) => result.errors),
+  };
 }
 
 export function validateRules(rules: Rule[]): string[] {

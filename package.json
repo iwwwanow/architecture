@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "check": "bun run scripts/check.ts",
-    "rules:index": "bun run scripts/index-rules.ts"
+    "rules:index": "bun run scripts/index-rules.ts",
+    "test": "bun test"
   }
 }
