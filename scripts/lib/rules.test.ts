@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseRulesFile, validateRules, type ParseResult } from "./rules";
+import { loadProfiles, parseRulesFile, validateProfiles, validateRules, type ParseResult } from "./rules";
 
 /** Runs `parseRulesFile` on `content` placed in a throwaway `docs/rules/boundaries.md`. */
 function parse(content: string, fileName = "boundaries.md"): ParseResult {
@@ -23,16 +23,17 @@ const TEXT = "Правило — одно-два предложения, их д
 interface Overrides {
   status?: string;
   since?: string;
+  applies?: string;
   /** extra `**Field:** value` lines, e.g. `Deprecated`/`Replaced by` */
   extra?: string;
 }
 
 function rule(id: string, title = "Название правила", overrides: Overrides = {}): string {
-  const { status = "draft", since = "1.0.0", extra = "" } = overrides;
+  const { status = "draft", since = "1.0.0", applies = "web", extra = "" } = overrides;
   return `## ${id} — ${title}
 
 **Status:** ${status}
-**Applies to:** web
+**Applies to:** ${applies}
 **Enforced by:** review
 **Since:** ${since}
 ${extra}
@@ -178,6 +179,81 @@ describe("нумерация группы", () => {
     const { rules } = parse(rule("arch-bnd-01") + rule("arch-bnd-02"));
 
     expect(validateRules(rules)).toEqual([]);
+  });
+});
+
+describe("C-4: профили и Applies to", () => {
+  const groupsLine = (groups: string[]) => groups.map((group) => `\`${group}\``).join(", ");
+
+  /** Writes `docs/profiles/*.md` into a throwaway root and loads them. */
+  function profiles(files: Record<string, string>) {
+    const root = mkdtempSync(join(tmpdir(), "arch-profiles-"));
+    try {
+      const dir = join(root, "docs/profiles");
+      mkdirSync(dir, { recursive: true });
+      for (const [name, content] of Object.entries(files)) writeFileSync(join(dir, name), content);
+      return loadProfiles(dir, root);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  }
+
+  test("читает обе формулировки списка групп", () => {
+    const loaded = profiles({
+      "web.md": `# Профиль\n\nДействуют группы ${groupsLine(["bnd", "uc"])}. Дополнительно:\n`,
+      "service.md": `# Профиль\n\nДействуют ${groupsLine(["bnd"])}. Дополнительно:\n`,
+    });
+
+    expect(loaded.map((profile) => [profile.name, profile.groups])).toEqual([
+      ["service", ["bnd"]],
+      ["web", ["bnd", "uc"]],
+    ]);
+  });
+
+  test("группы правила нет в профиле — ошибка", () => {
+    const { rules } = parse(rule("arch-sta-01", "Название", { applies: "web" }));
+    const loaded = profiles({ "web.md": "# Профиль\n\nСписок групп ещё не заполнен.\n" });
+
+    const errors = validateProfiles(rules, loaded);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("группы sta нет в профиле web");
+  });
+
+  test("all требует группу во всех профилях", () => {
+    const { rules } = parse(rule("arch-sta-01", "Название", { applies: "all" }));
+    const loaded = profiles({
+      "web.md": `Действуют группы ${groupsLine(["sta"])}.\n`,
+      "service.md": `Действуют ${groupsLine(["sta"])}.\n`,
+      "lib.md": "# Профиль\n\nСписок групп ещё не заполнен.\n",
+    });
+
+    const errors = validateProfiles(rules, loaded);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("lib.md");
+  });
+
+  test("группа профиля без правил — ошибка", () => {
+    const { rules } = parse(rule("arch-bnd-01", "Название", { applies: "web" }));
+    const loaded = profiles({ "web.md": `Действуют группы ${groupsLine(["bnd", "rel"])}.\n` });
+
+    const errors = validateProfiles(rules, loaded);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("группа rel не покрыта");
+  });
+
+  test("согласованные профили и правила — без ошибок", () => {
+    const { rules } = parse(
+      rule("arch-bnd-01", "Название", { applies: "all" }) + rule("arch-sta-01", "Название"),
+    );
+    const loaded = profiles({
+      "web.md": `Действуют группы ${groupsLine(["bnd", "sta"])}.\n`,
+      "service.md": `Действуют ${groupsLine(["bnd"])}.\n`,
+    });
+
+    expect(validateProfiles(rules, loaded)).toEqual([]);
   });
 });
 

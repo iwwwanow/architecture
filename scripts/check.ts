@@ -1,15 +1,17 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { renderIndexBlock, loadRules, validateRules } from "./lib/rules";
+import { renderIndexBlock, loadProfiles, loadRules, validateProfiles, validateRules } from "./lib/rules";
 
 const ROOT = resolve(import.meta.dir, "..");
 const RULES_DIR = join(ROOT, "docs/rules");
+const PROFILES_DIR = join(ROOT, "docs/profiles");
 const INDEX_FILE = join(RULES_DIR, "index.md");
 
 const errors: string[] = [];
 
 const { rules, errors: parseErrors } = loadRules(RULES_DIR, ROOT);
-errors.push(...parseErrors, ...validateRules(rules));
+const profiles = loadProfiles(PROFILES_DIR, ROOT);
+errors.push(...parseErrors, ...validateRules(rules), ...validateProfiles(rules, profiles));
 
 // The index is generated: a stale index means someone edited rules without running `bun run rules:index`.
 const indexMarkers = /<!-- rules:start -->[\s\S]*?<!-- rules:end -->/;

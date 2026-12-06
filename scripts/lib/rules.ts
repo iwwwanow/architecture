@@ -40,6 +40,31 @@ export interface ParseResult {
   errors: string[];
 }
 
+export interface ProfileGroups {
+  name: string;
+  /** path relative to the repo root */
+  file: string;
+  groups: string[];
+}
+
+/** `Действуют группы \`bnd\`, \`uc\` …` and `Действуют \`bnd\`, \`uc\` …` are both the profile list. */
+const PROFILE_GROUPS_RE = /^Действуют\s+(?:группы?\s+)?`/;
+
+export function loadProfiles(dir: string, repoRoot: string): ProfileGroups[] {
+  return readdirSync(dir)
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => {
+      const absPath = join(dir, name);
+      const file = relative(repoRoot, absPath).split("\\").join("/");
+      const line = readFileSync(absPath, "utf8")
+        .split("\n")
+        .find((entry) => PROFILE_GROUPS_RE.test(entry.trim()));
+      const groups = line ? [...line.matchAll(/`([a-z]+)`/g)].map((match) => match[1]) : [];
+      return { name: basename(name, ".md"), file, groups };
+    });
+}
+
 function sectionBody(lines: string[]): string {
   return lines.join("\n").trim();
 }
@@ -217,6 +242,50 @@ export function validateRules(rules: Rule[]): string[] {
           .map((number) => String(number).padStart(2, "0"))
           .join(", ")}`,
       );
+    }
+  }
+
+  return errors;
+}
+
+/** C-4: `Applies to` of a rule and the group lists of the profiles agree in both directions. */
+export function validateProfiles(rules: Rule[], profiles: ProfileGroups[]): string[] {
+  const errors: string[] = [];
+  const byName = new Map(profiles.map((profile) => [profile.name, profile]));
+
+  for (const profile of profiles) {
+    for (const group of profile.groups) {
+      if (!GROUPS[group]) errors.push(`${profile.file}: неизвестная группа правил "${group}"`);
+    }
+  }
+
+  const profilesOf = (rule: Rule): string[] => {
+    const values = (rule.fields["Applies to"] ?? "").split(",").map((value) => value.trim()).filter(Boolean);
+    return values.includes("all") ? profiles.map((profile) => profile.name) : values;
+  };
+
+  for (const rule of rules) {
+    const group = groupOf(rule);
+    if (!group) continue;
+    for (const name of profilesOf(rule)) {
+      const profile = byName.get(name);
+      if (!profile) {
+        errors.push(`${rule.file}: ${rule.id} — профиля "${name}" нет в docs/profiles/`);
+      } else if (!profile.groups.includes(group)) {
+        errors.push(`${rule.file}: ${rule.id} — группы ${group} нет в профиле ${name} (${profile.file})`);
+      }
+    }
+  }
+
+  // The other direction: a listed group must actually have a rule for that profile.
+  for (const profile of profiles) {
+    for (const group of new Set(profile.groups)) {
+      const covered = rules.some(
+        (rule) => groupOf(rule) === group && profilesOf(rule).includes(profile.name),
+      );
+      if (!covered) {
+        errors.push(`${profile.file}: группа ${group} не покрыта правилами для профиля ${profile.name}`);
+      }
     }
   }
 
