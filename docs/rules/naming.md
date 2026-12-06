@@ -17,12 +17,13 @@
 `application/mappers/`, `util` → `application/shared/`, `presentation/` и `infrastructure/db/utils/`,
 `module` → `composition/`, `store.svelte` и `context` → `presentation/state/`, `hook` →
 `presentation/hooks/`, `component` → `presentation/components/**`, `layout` → `presentation/layouts/`,
-`handler` → `presentation/handlers/`, `entrypoint` → `entrypoints/`.
+`handler` → `presentation/handlers/`, `transport` → `presentation/transport/`, `entrypoint` →
+`entrypoints/`.
 
 Скоуп расширяется суффиксом, а не новым словом: `.test` — тест рядом с проверяемым файлом
 (`use-case.test`, `port.test`, `adapter.test`, `repository.test`, `mapper.test`, `hook.test`,
 `util.test`, `helper.test`, `worker.test`, `db.test`, `schema.test`, `handler.test`,
-`localization.test`), `.svelte` — файл с реактивностью фреймворка (`store.svelte`, `hook.svelte`,
+`transport.test`, `localization.test`), `.svelte` — файл с реактивностью фреймворка (`store.svelte`, `hook.svelte`,
 `repository.svelte` — только в `infrastructure/repositories/`). Компоненты графа называются по роли
 внутри своей директории: `*-node.component.svelte` в `presentation/components/nodes/`,
 `*-panel.component.svelte` в `presentation/components/panels/`.

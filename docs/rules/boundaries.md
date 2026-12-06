@@ -109,9 +109,10 @@
   юс-кейсах не знает.
 
 Одна технология может оказаться с двух сторон, и её нельзя сваливать в одну папку. Направление
-видно и по имени: `.adapter.ts` — только исходящий, он реализует порт; входящий адаптер живёт в
-`presentation/` и называется по роли (`handler`, `component`). Эталон —
-`kanalveschaniya/src/presentation/telegram-bot.ts` (входящий) против
+видно и по имени: `.adapter.ts` — только исходящий, он реализует порт. Входящий адаптер живёт в
+`presentation/` и называется по роли: `handler` — что делать с событием (`presentation/handlers/`),
+`transport` — жизненный цикл соединения (`presentation/transport/`), `component` — UI. Эталон —
+`kanalveschaniya/src/presentation/transport/telegram.transport.ts` (входящий) против
 `src/infrastructure/adapters/telegram-channel-cache.adapter.ts` (исходящий): оба Telegram, разные роли.
 
 Исключения — нет.
