@@ -142,9 +142,14 @@ playhead, жест мышью) — `presentation`.
 **Enforced by:** eslint-plugin-boundaries (web); review (service)
 **Since:** 1.1.0
 
-`entrypoints` импортирует `composition` и слои через барьеры, а сам не импортируется никем.
-`main.ts` живёт в `entrypoints/` (web) или в корне `src/` (service): здесь читается конфиг,
-собирается `composeApp(config)` и начинается lifecycle.
+`entrypoints` — единственный вход в процесс: импортирует `composition` и слои через баррели, а сам не
+импортируется никем. `main.ts` живёт **только** в `entrypoints/` (web) или в корне `src/` (service);
+других мест нет. Здесь читается конфиг, вызывается `composeApp(config)` и начинается lifecycle.
+
+В `entrypoints/` — только файлы входа (`main.ts`, отладочный вход): конфиг, `composeApp`, сигналы,
+exit code. Логики, выбора реализаций и общих помощников здесь нет — они уходят в `composition/` или
+`application`. Импортировать можно `composition`, баррели слоёв, `config` и платформенные API;
+глубокие пути и конкретные адаптеры — нельзя. `entrypoints` не импортирует никто.
 
 Почему — вход в приложение один и виден: иначе старт расползается по слоям, а слои начинают знать
 про платформу. Эталон — `xtc-toaster/packages/web/eslint.config.js` (`boundaries/dependencies`,
