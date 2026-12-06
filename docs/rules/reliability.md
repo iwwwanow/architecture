@@ -32,8 +32,21 @@ coercion, тип выводится из неё.
 объект ошибки не печатается: URL с токеном живёт в поле `path`. В `domain`/`application` нет
 `console.log`. Контекст (job id, worker id) — в сообщении.
 
+**Модуль.** Логгер — порт в `application` (`application/ports/logger.port.ts`: уровни и `child(tag)`)
+и один адаптер (`infrastructure/adapters/console-logger.adapter.ts`). Модуля в корне `src` нет: слой
+получает логгер через конструктор или параметром (`execute(job, log)`), юс-кейс его не импортирует и
+не знает, куда тот пишет. Одно событие — одна строка; ошибки идут в stderr, остальное в stdout.
+
+**Redaction — на записи.** Секрет не должен попасть ни в лог, ни в хранилище, и гарантирует это тот,
+кто пишет: адаптер логгера редактирует каждую строку, репозитории — текст, который сохраняют
+(`queue.error`, `error_log.error`). `application` о секретах не знает: он форматирует ошибку и
+передаёт её репозиторию. Реестр секретов и шаблоны форм (например, токен Telegram) — тоже
+infrastructure, регистрируются на старте, до первого лога.
+
 Почему — токен в логах равносилен утечке: он остаётся в истории контейнера.
-Эталоны — `kanalveschaniya/src/redact.ts`, `src/logger.ts`, `src/main.ts` (`registerSecret`).
+Эталоны — `kanalveschaniya/src/application/ports/logger.port.ts`,
+`src/infrastructure/adapters/console-logger.adapter.ts`,
+`src/infrastructure/repositories/sqlite-error-log.repository.ts`.
 
 Исключения — нет.
 
@@ -133,7 +146,7 @@ enum), `src/application/use-cases/download-job.use-case.ts`,
 Зависший, но не упавший процесс должен быть перезапущен оркестратором.
 
 Почему — liveness по «процесс запущен» не отличает зависание от работы и требует ручного ребута.
-Эталон — `kanalveschaniya/src/infrastructure/presentation/health-server.ts`.
+Эталон — `kanalveschaniya/src/presentation/health.handler.ts`.
 
 Исключения — нет.
 

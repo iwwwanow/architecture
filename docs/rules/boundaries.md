@@ -108,8 +108,10 @@
 - **исходящий** — мы вызываем внешний мир: БД, Telegram API, файлы, очередь; он реализует порт и о
   юс-кейсах не знает.
 
-Одна технология может оказаться с двух сторон, и её нельзя сваливать в одну папку. Эталон —
-`kanalveschaniya/src/infrastructure/presentation/telegram-bot.ts` (входящий) против
+Одна технология может оказаться с двух сторон, и её нельзя сваливать в одну папку. Направление
+видно и по имени: `.adapter.ts` — только исходящий, он реализует порт; входящий адаптер живёт в
+`presentation/` и называется по роли (`handler`, `component`). Эталон —
+`kanalveschaniya/src/presentation/telegram-bot.ts` (входящий) против
 `src/infrastructure/adapters/telegram-channel-cache.adapter.ts` (исходящий): оба Telegram, разные роли.
 
 Исключения — нет.

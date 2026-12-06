@@ -76,6 +76,12 @@ Telegram или БД. Решение принято 05.12.2026. Порт, объ
 `infrastructure/repositories/*` и `infrastructure/adapters/*`. Persist — репозиторий:
 `persist.repository.ts` в `application/repositories/`, реализация — в `infrastructure/repositories/`.
 
+**Хранилище одного адаптера — `store`.** Таблица или файл, которые нужны только адаптерам того же
+слоя, — `store`: контракт объявляется в `infrastructure/repositories/<name>.store.ts` рядом с
+реализацией и в `application` не попадает — там он был бы контрактом без вызывающего (`uc-04`).
+Как только хранилище нужно `presentation` или юс-кейсу, оно становится репозиторием и переезжает в
+`application/repositories/<name>.repository.ts`. Признак — не природа данных, а вызывающий.
+
 Почему — у них разная природа: репозиторий отвечает за данные, порт — за действие наружу; смешение
 делает хранение неотличимым от вызова API. Эталон —
 `xtc-toaster/packages/web/src/application/repositories/editor.repository.ts`,
@@ -95,8 +101,8 @@ Telegram или БД. Решение принято 05.12.2026. Порт, объ
 сериализация) — отдельный модуль, порт не реализует.
 
 Почему — иначе порт и адаптер перестают быть парой, а замена одной реализации тянет чужую.
-Эталон — `kanalveschaniya/src/infrastructure/adapters/telegram-client/send-media.ts` (общий помощник
-двух Telegram-адаптеров).
+Эталон — `kanalveschaniya/src/infrastructure/adapters/shared/telegram-send-media.helper.ts` (общий
+помощник двух Telegram-адаптеров).
 
 Исключения — нет.
 

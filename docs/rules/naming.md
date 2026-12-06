@@ -11,14 +11,18 @@
 неизвестный скоуп — ошибка, а не пропуск. Каждый скоуп привязан к директории: `entity` →
 `application/entities/`, `use-case` → `application/use-cases/**` (вложенность по областям), `port` →
 `application/ports/`, `repository` → `application/repositories/` и `infrastructure/repositories/`,
-`adapter` → `infrastructure/adapters/`, `mapper` → `application/mappers/`, `util` →
-`application/shared/` и `presentation/`, `module` → `composition/`, `store.svelte` и `context` →
-`presentation/state/`, `hook` → `presentation/hooks/`, `component` → `presentation/components/**`,
-`layout` → `presentation/layouts/`, `entrypoint` → `entrypoints/`.
+`adapter` → `infrastructure/adapters/`, `helper` → `infrastructure/adapters/shared/`, `worker` →
+`infrastructure/workers/`, `db` → `infrastructure/db/`, `schema` → `infrastructure/db/schema/`,
+`localization` → `application/localization/` и `presentation/localization/`, `mapper` →
+`application/mappers/`, `util` → `application/shared/`, `presentation/` и `infrastructure/db/utils/`,
+`module` → `composition/`, `store.svelte` и `context` → `presentation/state/`, `hook` →
+`presentation/hooks/`, `component` → `presentation/components/**`, `layout` → `presentation/layouts/`,
+`handler` → `presentation/handlers/`, `entrypoint` → `entrypoints/`.
 
 Скоуп расширяется суффиксом, а не новым словом: `.test` — тест рядом с проверяемым файлом
 (`use-case.test`, `port.test`, `adapter.test`, `repository.test`, `mapper.test`, `hook.test`,
-`util.test`), `.svelte` — файл с реактивностью фреймворка (`store.svelte`, `hook.svelte`,
+`util.test`, `helper.test`, `worker.test`, `db.test`, `schema.test`, `handler.test`,
+`localization.test`), `.svelte` — файл с реактивностью фреймворка (`store.svelte`, `hook.svelte`,
 `repository.svelte` — только в `infrastructure/repositories/`). Компоненты графа называются по роли
 внутри своей директории: `*-node.component.svelte` в `presentation/components/nodes/`,
 `*-panel.component.svelte` в `presentation/components/panels/`.
@@ -27,8 +31,8 @@
 Эталон — `xtc-toaster/packages/web/eslint.config.js` (`SCOPES`, `SCOPE_DIRS`).
 
 Исключения — `index.ts` в любой директории; `main.ts` — в `entrypoints/` (web) или корне `src/`
-(service; в lib это публичный баррель); `config.ts` — в корне `src` (web и service); `logger.ts` — в
-корне `src` только у service; `root.module.ts` — в `composition/`. Файл локали
+(service; в lib это публичный баррель); `config.ts` — в корне `src` (web и service);
+`root.module.ts` — в `composition/`. Файл локали
 `<lang>.localization.json` в `localization/` проверяет тест локализации (`txt-01`), а не линтер.
 
 ## arch-nam-02 — Тесты

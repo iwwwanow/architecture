@@ -13,7 +13,7 @@ query builder'ом, остаётся в репозитории.
 
 Почему — одно место знания о схеме; иначе `application` начинает зависеть от колонок и ломается при
 миграции. Эталон — `kanalveschaniya/src/infrastructure/repositories/sqlite-queue.repository.ts`,
-`src/infrastructure/db/schema/app.ts`.
+`src/infrastructure/db/schema/app.schema.ts`.
 
 Исключения — нет.
 
@@ -29,7 +29,7 @@ query builder'ом, остаётся в репозитории.
 переименования — на старте, до миграций.
 
 Почему — откат образа на несовместимую схему невозможен; это должно быть явным событием, а не
-сюрпризом при деплое. Эталон — `kanalveschaniya/src/infrastructure/db/app-db.ts`,
+сюрпризом при деплое. Эталон — `kanalveschaniya/src/infrastructure/db/app.db.ts`,
 `drizzle/app/`, `kanalveschaniya/docs/planning.md` (3.0.0 и бэкап `DATA_DIR`).
 
 Исключения — нет.

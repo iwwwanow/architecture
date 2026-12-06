@@ -12,12 +12,11 @@ src/
 │   ├── adapters/       # реализации портов (внешние API, файлы, очереди)
 │   ├── repositories/   # реализации репозиториев (БД)
 │   ├── db/             # открытие БД, схема, миграции
-│   ├── presentation/   # входящие адаптеры: HTTP, бот, health
 │   └── workers/        # циклы обработки очереди
+├── presentation/       # входящие адаптеры: бот, HTTP, health
 ├── composition/        # infrastructure.module.ts → application.module.ts →
 │                       # presentation.module.ts, root.module.ts, index.ts
 ├── config.ts           # единственное чтение process.env, схема и валидация
-├── logger.ts           # единственный логгер
 └── main.ts             # конфиг → composeApp → lifecycle
 ```
 
