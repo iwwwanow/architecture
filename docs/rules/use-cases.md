@@ -58,8 +58,8 @@
 в `infrastructure`.
 
 Почему — DIP: контракт диктует вызывающий, а не адаптер; иначе форма порта определяется удобством
-Telegram или БД. Решение принято 05.12.2026; `kanalveschaniya` пока держит порты в `domain` — это
-записанное отступление, не образец. Эталон —
+Telegram или БД. Решение принято 05.12.2026. Порт, объявленный в `domain`, — долг проекта, а не
+образец. Эталон —
 `xtc-toaster/packages/web/src/application/ports/image-upload.port.ts`.
 
 Исключения — нет.
@@ -73,11 +73,13 @@ Telegram или БД. Решение принято 05.12.2026; `kanalveschaniya
 
 Репозиторий хранит состояние домена и объявляется в `application/repositories/*.repository.ts`.
 Порт описывает внешнюю службу и объявляется в `application/ports/*.port.ts`. Реализации —
-`infrastructure/repositories/*` и `infrastructure/adapters/*`.
+`infrastructure/repositories/*` и `infrastructure/adapters/*`. Persist — репозиторий:
+`persist.repository.ts` в `application/repositories/`, реализация — в `infrastructure/repositories/`.
 
 Почему — у них разная природа: репозиторий отвечает за данные, порт — за действие наружу; смешение
 делает хранение неотличимым от вызова API. Эталон —
 `xtc-toaster/packages/web/src/application/repositories/editor.repository.ts`,
+`packages/web/src/application/repositories/persist.repository.ts`,
 `packages/web/src/application/ports/render-socket.port.ts`.
 
 Исключения — нет.
@@ -108,7 +110,8 @@ Telegram или БД. Решение принято 05.12.2026; `kanalveschaniya
 Юс-кейс оркестрирует: читает через репозиторий или порт, вызывает доменные методы, просит записать.
 Логика сценария — порядок, fan-out, границы операции, ретраи стадии — живёт в нём. Он не владеет
 изменяемым состоянием между вызовами (в полях только зависимости) и не лезет во внутренности
-хранилища: ни SQL, ни `fs`, ни сокета, даже «одной строкой».
+хранилища: ни SQL, ни `fs`, ни сокета, даже «одной строкой». Артефакт стадии (файл, кэш) — тоже
+через порт: прямой `fs` запрещён и для него.
 
 Почему — состояние в юс-кейсе нельзя ни перезапустить, ни распараллелить, а прямой I/O обходит
 порт и тесты. В `kanalveschaniya` домен тонкий, поэтому бизнес-логика законно лежит в юс-кейсе.

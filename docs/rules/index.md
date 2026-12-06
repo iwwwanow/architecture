@@ -26,7 +26,7 @@
 | arch-sta-02 | Domain-состояние — репозиторию, UI-состояние — store | draft | all | [state.md](state.md) |
 | arch-sta-03 | UI получает состояние односторонними пропсами | draft | all | [state.md](state.md) |
 | arch-sta-04 | Жест фиксируется на завершении | draft | web | [state.md](state.md) |
-| arch-sta-05 | Переживает перезапуск — только через persist-порт | draft | all | [state.md](state.md) |
+| arch-sta-05 | Переживает перезапуск — только через persist-репозиторий | draft | all | [state.md](state.md) |
 | arch-nam-01 | `kebab-case.scope.ext` | draft | all | [naming.md](naming.md) |
 | arch-nam-02 | Тесты | draft | all | [naming.md](naming.md) |
 | arch-nam-03 | Баррель на директорию | draft | all | [naming.md](naming.md) |
@@ -36,7 +36,7 @@
 | arch-rel-02 | Логи и секреты | draft | service | [reliability.md](reliability.md) |
 | arch-rel-03 | Обработчики процесса | draft | service | [reliability.md](reliability.md) |
 | arch-rel-04 | Стадии и retry-бюджеты | draft | service | [reliability.md](reliability.md) |
-| arch-rel-05 | Классификация ошибок и таймауты | draft | service | [reliability.md](reliability.md) |
+| arch-rel-05 | Классификация ошибок и таймауты | draft | web, service | [reliability.md](reliability.md) |
 | arch-rel-06 | Startup recovery | draft | service | [reliability.md](reliability.md) |
 | arch-rel-07 | Ретраи идемпотентны | draft | service | [reliability.md](reliability.md) |
 | arch-rel-08 | Health отражает живость | draft | service | [reliability.md](reliability.md) |

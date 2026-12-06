@@ -72,17 +72,20 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 ## arch-rel-05 — Классификация ошибок и таймауты
 
 **Status:** draft
-**Applies to:** service
+**Applies to:** web, service
 **Enforced by:** review
 **Since:** 1.0.0
 
-Ошибка классифицируется: retryable или permanent. Permanent (404, DRM, превышен лимит) сразу
-переводит задачу в `failed` с причиной из enum, не тратя попытки. У внешнего вызова есть таймаут.
+Ошибка классифицируется: permanent или transient. Permanent (404, DRM, превышен лимит, неверный
+ввод) не повторяется: пользователь сразу видит результат, а задача службы уходит в `failed` с
+причиной из enum. Transient — в retry-бюджет. У внешнего вызова есть таймаут, а адаптер маппит
+ошибку чужой системы в свою модель, не отдавая сырой текст наверх.
 
-Почему — ретрай 404 сжигает бюджет и задерживает очередь; причина в enum позволяет показать
-пользователю внятный текст и посчитать метрику. Эталон — `kanalveschaniya/src/domain/block-reason.ts`,
-`src/application/ports/downloader.port.ts` (`retryable`),
-`src/application/use-cases/download-job.use-case.ts`.
+Почему — ретрай 404 сжигает бюджет и задерживает очередь; сырой ответ чужой системы протекает в UI
+и логи и ломается при смене API. Эталон — `kanalveschaniya/src/domain/block-reason.ts` (причина из
+enum), `src/application/use-cases/download-job.use-case.ts`,
+`xtc-toaster/packages/web/src/infrastructure/adapters/http-image-upload.adapter.ts` (ответ сервера
+разбирается схемой, сырой — в `cause`).
 
 Исключения — нет.
 

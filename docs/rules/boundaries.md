@@ -68,7 +68,7 @@
 Эталон — `xtc-toaster/packages/web/src/application/index.ts`,
 `packages/web/src/infrastructure/index.ts`.
 
-Исключения — `application` компонует свои модули напрямую: баррель на себя замкнул бы цикл.
+Исключения — композиция модулей внутри `application` — см. `nam-04`.
 
 ## arch-bnd-05 — Сборка — в `src/composition/`
 
