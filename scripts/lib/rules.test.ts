@@ -18,16 +18,26 @@ function parse(content: string, fileName = "boundaries.md"): ParseResult {
   }
 }
 
-const FIELDS = `**Status:** draft
-**Applies to:** web
-**Enforced by:** review
-**Since:** 1.0.0
-`;
-
 const TEXT = "Правило — одно-два предложения, их достаточно, чтобы пройти проверку текста.";
 
-function rule(id: string, title = "Название правила"): string {
-  return `## ${id} — ${title}\n\n${FIELDS}\n${TEXT}\n`;
+interface Overrides {
+  status?: string;
+  since?: string;
+  /** extra `**Field:** value` lines, e.g. `Deprecated`/`Replaced by` */
+  extra?: string;
+}
+
+function rule(id: string, title = "Название правила", overrides: Overrides = {}): string {
+  const { status = "draft", since = "1.0.0", extra = "" } = overrides;
+  return `## ${id} — ${title}
+
+**Status:** ${status}
+**Applies to:** web
+**Enforced by:** review
+**Since:** ${since}
+${extra}
+${TEXT}
+`;
 }
 
 describe("C-1: заголовок правила", () => {
@@ -41,7 +51,7 @@ describe("C-1: заголовок правила", () => {
   });
 
   test("номер не из двух цифр — ошибка с путём и номером строки", () => {
-    const { rules, errors } = parse(`# Границы\n\n## arch-bnd-1 — Один разряд\n\n${FIELDS}`);
+    const { rules, errors } = parse(`# Границы\n\n## arch-bnd-1 — Один разряд\n`);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain("docs/rules/boundaries.md:3");
@@ -49,14 +59,14 @@ describe("C-1: заголовок правила", () => {
   });
 
   test("дефис вместо длинного тире — ошибка", () => {
-    const { errors } = parse(`## arch-bnd-01 - Дефис вместо тире\n\n${FIELDS}\n${TEXT}\n`);
+    const { errors } = parse(`## arch-bnd-01 - Дефис вместо тире\n`);
 
     expect(errors).toHaveLength(1);
     expect(errors[0]).toContain("docs/rules/boundaries.md:1");
   });
 
   test("заголовок без названия — ошибка", () => {
-    const { errors } = parse(`## arch-bnd-01 —\n\n${FIELDS}\n${TEXT}\n`);
+    const { errors } = parse(`## arch-bnd-01 —\n`);
 
     expect(errors).toHaveLength(1);
   });
@@ -66,6 +76,108 @@ describe("C-1: заголовок правила", () => {
 
     expect(errors).toHaveLength(1);
     expect(rules.map((entry) => entry.id)).toEqual(["arch-bnd-01"]);
+  });
+});
+
+describe("C-2: статус и Since согласованы", () => {
+  test("proposed с версией — ошибка", () => {
+    const { rules } = parse(rule("arch-bnd-01", "Название", { status: "proposed" }));
+    const errors = validateRules(rules);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("proposed");
+    expect(errors[0]).toContain('"—"');
+  });
+
+  test("draft с «—» — ошибка", () => {
+    const { rules } = parse(rule("arch-bnd-01", "Название", { since: "—" }));
+    const errors = validateRules(rules);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("должна быть версия");
+  });
+
+  test("proposed с «—» принимается", () => {
+    const { rules } = parse(rule("arch-bnd-01", "Название", { status: "proposed", since: "—" }));
+
+    expect(validateRules(rules)).toEqual([]);
+  });
+});
+
+describe("C-5: deprecated с причиной и заменой", () => {
+  const replacedBy = (id: string) => `**Replaced by:** ${id}`;
+
+  test("без полей Deprecated и Replaced by — две ошибки", () => {
+    const { rules } = parse(rule("arch-bnd-01", "Название", { status: "deprecated" }));
+    const errors = validateRules(rules);
+
+    expect(errors).toHaveLength(2);
+    expect(errors.join("\n")).toContain("**Deprecated:**");
+    expect(errors.join("\n")).toContain("**Replaced by:**");
+  });
+
+  test("с причиной и существующей заменой принимается", () => {
+    const { rules } = parse(
+      rule("arch-bnd-01", "Устаревшее", {
+        status: "deprecated",
+        extra: `**Deprecated:** заменено барьерами\n${replacedBy("arch-bnd-02")}`,
+      }) + rule("arch-bnd-02", "Новое"),
+    );
+
+    expect(validateRules(rules)).toEqual([]);
+  });
+
+  test("замена на несуществующее правило — ошибка", () => {
+    const { rules } = parse(
+      rule("arch-bnd-01", "Устаревшее", {
+        status: "deprecated",
+        extra: `**Deprecated:** причина\n${replacedBy("arch-bnd-99")}`,
+      }),
+    );
+    const errors = validateRules(rules);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("несуществующее");
+  });
+
+  test("замена на само правило — ошибка", () => {
+    const { rules } = parse(
+      rule("arch-bnd-01", "Устаревшее", {
+        status: "deprecated",
+        extra: `**Deprecated:** причина\n${replacedBy("arch-bnd-01")}`,
+      }),
+    );
+    const errors = validateRules(rules);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("само правило");
+  });
+
+  test("«—» без замены принимается", () => {
+    const { rules } = parse(
+      rule("arch-bnd-01", "Устаревшее", {
+        status: "deprecated",
+        extra: `**Deprecated:** причина\n${replacedBy("—")}`,
+      }),
+    );
+
+    expect(validateRules(rules)).toEqual([]);
+  });
+});
+
+describe("нумерация группы", () => {
+  test("пропуск номера — ошибка", () => {
+    const { rules } = parse(rule("arch-bnd-01") + rule("arch-bnd-03"));
+    const errors = validateRules(rules);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toContain("без пропусков");
+  });
+
+  test("01..n подряд принимается", () => {
+    const { rules } = parse(rule("arch-bnd-01") + rule("arch-bnd-02"));
+
+    expect(validateRules(rules)).toEqual([]);
   });
 });
 

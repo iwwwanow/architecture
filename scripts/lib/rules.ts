@@ -20,7 +20,7 @@ export const PROFILES = ["web", "service", "lib"] as const;
 
 const ID_RE = /^arch-([a-z]+)-(\d{2})$/;
 const SEMVER_RE = /^\d+\.\d+\.\d+$/;
-const FIELD_RE = /^\*\*(Status|Applies to|Enforced by|Since):\*\*\s*(.*)$/;
+const FIELD_RE = /^\*\*(Status|Applies to|Enforced by|Since|Deprecated|Replaced by):\*\*\s*(.*)$/;
 const HEADING_RE = /^##\s+(arch-[a-z]+-\d{2})\s+—\s+(.+)$/;
 /** Any `## arch-…` line is meant to be a rule heading, even when it is malformed. */
 const RULE_HEADING_RE = /^##\s+arch-/;
@@ -160,8 +160,63 @@ export function validateRules(rules: Rule[]): string[] {
       errors.push(`${rule.file}: ${rule.id} — **Since:** ожидается версия или "—", получено "${since}"`);
     }
 
+    // C-2: `proposed` — только «—», принятое правило — версия.
+    if (status === "proposed" && since && since !== "—") {
+      errors.push(`${rule.file}: ${rule.id} — у proposed статуса **Since:** только "—", получено "${since}"`);
+    }
+    if (status && (STATUSES as readonly string[]).includes(status) && status !== "proposed" && since === "—") {
+      errors.push(`${rule.file}: ${rule.id} — у статуса ${status} должна быть версия в **Since:**, а не "—"`);
+    }
+
+    if (status === "deprecated") {
+      if (!rule.fields["Deprecated"]) {
+        errors.push(`${rule.file}: ${rule.id} — у deprecated нет **Deprecated:** с причиной`);
+      }
+      const replaced = rule.fields["Replaced by"];
+      if (!replaced) {
+        errors.push(`${rule.file}: ${rule.id} — у deprecated нет **Replaced by:** (arch-… или "—")`);
+      } else if (replaced !== "—" && !ID_RE.test(replaced)) {
+        errors.push(`${rule.file}: ${rule.id} — **Replaced by:** ожидается arch-… или "—", получено "${replaced}"`);
+      }
+    }
+
     if (rule.body.length < 20) {
       errors.push(`${rule.file}: ${rule.id} — нет текста правила`);
+    }
+  }
+
+  // C-5: замена удалённого правила существует и не указывает на само правило.
+  const ids = new Set(rules.map((rule) => rule.id));
+  for (const rule of rules) {
+    if (rule.fields["Status"] !== "deprecated") continue;
+    const replaced = rule.fields["Replaced by"];
+    if (!replaced || replaced === "—") continue;
+    if (replaced === rule.id) {
+      errors.push(`${rule.file}: ${rule.id} — **Replaced by:** указывает на само правило`);
+    } else if (!ids.has(replaced)) {
+      errors.push(`${rule.file}: ${rule.id} — **Replaced by:** ведёт на несуществующее правило ${replaced}`);
+    }
+  }
+
+  // Нумерация внутри группы — 01..n без пропусков.
+  const groupNumbers = new Map<string, number[]>();
+  for (const rule of rules) {
+    const match = ID_RE.exec(rule.id);
+    if (!match) continue;
+    const numbers = groupNumbers.get(match[1]) ?? [];
+    numbers.push(Number(match[2]));
+    groupNumbers.set(match[1], numbers);
+  }
+  for (const [code, numbers] of groupNumbers) {
+    const sorted = [...numbers].sort((a, b) => a - b);
+    const gap = sorted.findIndex((number, index) => number !== index + 1);
+    if (gap !== -1) {
+      const file = Object.entries(GROUPS).find(([groupCode]) => groupCode === code)?.[1] ?? `${code}.md`;
+      errors.push(
+        `docs/rules/${file}: номера группы ${code} идут 01..n без пропусков, а есть ${sorted
+          .map((number) => String(number).padStart(2, "0"))
+          .join(", ")}`,
+      );
     }
   }
 
