@@ -129,3 +129,20 @@ playhead, жест мышью) — `presentation`.
 наоборот. Эталон — `xtc-toaster/packages/web/AGENTS.md` («Юс-кейс или хук»).
 
 Исключения — нет.
+
+## arch-bnd-08 — `entrypoints` — единственный вход
+
+**Status:** draft
+**Applies to:** web, service
+**Enforced by:** eslint-plugin-boundaries
+**Since:** 1.1.0
+
+`entrypoints` импортирует `composition` и слои через барьеры, а сам не импортируется никем.
+`main.ts` живёт в `entrypoints/` (web) или в корне `src/` (service): здесь читается конфиг,
+собирается `composeApp(config)` и начинается lifecycle.
+
+Почему — вход в приложение один и виден: иначе старт расползается по слоям, а слои начинают знать
+про платформу. Эталон — `xtc-toaster/packages/web/eslint.config.js` (`boundaries/dependencies`,
+элемент `entrypoints`).
+
+Исключения — нет.

@@ -8,20 +8,28 @@
 **Since:** 1.0.0
 
 Имя файла — `kebab-case.scope.ext`, где скоуп говорит, что это за файл. Список скоупов закрытый:
-неизвестный скоуп — ошибка, а не пропуск. Каждый скоуп привязан к директории:
-`*.entity.ts` → `application/entities/`, `*.use-case.ts` → `application/use-cases/`,
-`*.port.ts` → `application/ports/`, `*.adapter.ts` → `infrastructure/adapters/`,
-`*.repository.ts` → `application/repositories/` и `infrastructure/repositories/`,
-`*.mapper.ts` → `application/mappers/`, `*.util.ts` → `application/shared/` и `presentation/`,
-`*.localization.json` → `**/localization/` (файл на локаль), `*.store.svelte.ts` → `presentation/state/`,
-`*.hook.ts` → `presentation/hooks/`,
-`*.component.svelte` → `presentation/components/`, `*.layout.svelte` → `presentation/layouts/`,
-`*.module.ts` → `composition/`, `*.entrypoint.*` → `entrypoints/`.
+неизвестный скоуп — ошибка, а не пропуск. Каждый скоуп привязан к директории: `entity` →
+`application/entities/`, `use-case` → `application/use-cases/**` (вложенность по областям), `port` →
+`application/ports/`, `repository` → `application/repositories/` и `infrastructure/repositories/`,
+`adapter` → `infrastructure/adapters/`, `mapper` → `application/mappers/`, `util` →
+`application/shared/` и `presentation/`, `module` → `composition/`, `store.svelte` и `context` →
+`presentation/state/`, `hook` → `presentation/hooks/`, `component` → `presentation/components/**`,
+`layout` → `presentation/layouts/`, `entrypoint` → `entrypoints/`.
+
+Скоуп расширяется суффиксом, а не новым словом: `.test` — тест рядом с проверяемым файлом
+(`use-case.test`, `port.test`, `adapter.test`, `repository.test`, `mapper.test`, `hook.test`,
+`util.test`), `.svelte` — файл с реактивностью фреймворка (`store.svelte`, `hook.svelte`,
+`repository.svelte` — только в `infrastructure/repositories/`). Компоненты графа называются по роли
+внутри своей директории: `*-node.component.svelte` в `presentation/components/nodes/`,
+`*-panel.component.svelte` в `presentation/components/panels/`.
 
 Почему — скоуп и дерево проверяют друг друга: файл знает свою роль, директория — свой набор ролей.
 Эталон — `xtc-toaster/packages/web/eslint.config.js` (`SCOPES`, `SCOPE_DIRS`).
 
-Исключения — `index.ts`, `main.ts`, `root.module.ts` в `composition/`.
+Исключения — `index.ts` в любой директории; `main.ts` — в `entrypoints/` (web) или корне `src/`
+(service; в lib это публичный баррель); `config.ts` — в корне `src` (web и service); `logger.ts` — в
+корне `src` только у service; `root.module.ts` — в `composition/`. Файл локали
+`<lang>.localization.json` в `localization/` проверяет тест локализации (`txt-01`), а не линтер.
 
 ## arch-nam-02 — Тесты
 

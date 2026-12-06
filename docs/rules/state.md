@@ -37,7 +37,7 @@
 ## arch-sta-03 — UI получает состояние односторонними пропсами
 
 **Status:** draft
-**Applies to:** all
+**Applies to:** web
 **Enforced by:** review
 **Since:** 1.0.0
 
