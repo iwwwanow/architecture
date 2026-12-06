@@ -1,6 +1,6 @@
 {
   "name": "@iwwwanow/eslint-config",
-  "version": "0.0.0",
+  "version": "1.1.0",
   "description": "Flat ESLint config for iwwwanow personal projects: architecture boundaries, names and scopes",
   "type": "module",
   "exports": {
