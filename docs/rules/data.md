@@ -12,7 +12,7 @@
 query builder'ом, остаётся в репозитории.
 
 Почему — одно место знания о схеме; иначе `application` начинает зависеть от колонок и ломается при
-миграции. Эталон — `kanalveschaniya/src/infrastructure/repository/queue-repository.ts`,
+миграции. Эталон — `kanalveschaniya/src/infrastructure/repositories/sqlite-queue.repository.ts`,
 `src/infrastructure/db/schema/app.ts`.
 
 Исключения — нет.

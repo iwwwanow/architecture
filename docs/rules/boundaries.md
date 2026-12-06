@@ -110,7 +110,7 @@
 
 Одна технология может оказаться с двух сторон, и её нельзя сваливать в одну папку. Эталон —
 `kanalveschaniya/src/infrastructure/presentation/telegram-bot.ts` (входящий) против
-`src/infrastructure/adapters/telegram-channel-cache.ts` (исходящий): оба Telegram, разные роли.
+`src/infrastructure/adapters/telegram-channel-cache.adapter.ts` (исходящий): оба Telegram, разные роли.
 
 Исключения — нет.
 

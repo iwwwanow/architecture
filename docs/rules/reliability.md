@@ -15,7 +15,7 @@
 coercion, тип выводится из неё.
 
 Почему — упасть на старте дешевле, чем через час в обработке запроса. Эталоны —
-`excurtion-aggregator-proto/src/config.ts` (`loadConfig(env)` с валидацией),
+`kanalveschaniya/src/config.ts` (`loadConfig(env)` с валидацией),
 `xtc-toaster/packages/server/src/index.ts` (`positive()` не даёт `NaN`).
 
 Исключения — секреты регистрируются в redaction сразу после загрузки конфига и до первого лога.
@@ -64,7 +64,8 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 
 Почему — общий счётчик заставляет перекачивать файл из-за неудачной доставки; сохранённый артефакт
 делает повтор дешёвым. Эталон — `kanalveschaniya/src/domain/queue.ts` (статусы, `retry_after`,
-`deliver_retry_after`), `src/application/download-job.ts`, `src/application/deliver-job.ts`.
+`deliver_retry_after`), `src/application/use-cases/download-job.use-case.ts`,
+`src/application/use-cases/deliver-job.use-case.ts`.
 
 Исключения — нет.
 
@@ -80,7 +81,8 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 
 Почему — ретрай 404 сжигает бюджет и задерживает очередь; причина в enum позволяет показать
 пользователю внятный текст и посчитать метрику. Эталон — `kanalveschaniya/src/domain/block-reason.ts`,
-`src/domain/download.ts` (`retryable`), `src/application/download-job.ts`.
+`src/application/ports/downloader.port.ts` (`retryable`),
+`src/application/use-cases/download-job.use-case.ts`.
 
 Исключения — нет.
 
@@ -95,7 +97,8 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 попыткой. Потерянных задач нет: либо возврат в очередь, либо `failed` после исчерпания попыток.
 
 Почему — без восстановления задача навсегда висит в `processing` и блокирует очередь.
-Эталон — `kanalveschaniya/src/application/recover-stuck-jobs.ts`, вызов в `src/main.ts`.
+Эталон — `kanalveschaniya/src/application/use-cases/recover-stuck-jobs.use-case.ts`, вызов в
+`src/main.ts`.
 
 Исключения — нет.
 
@@ -110,7 +113,8 @@ crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
 запись создана. Повтор не должен дублировать результат.
 
 Почему — падение после side effect, но до фиксации статуса иначе дублирует загрузку.
-Эталон — `kanalveschaniya/src/application/deliver-job.ts` (проверка `store.find` перед `save`).
+Эталон — `kanalveschaniya/src/application/use-cases/deliver-job.use-case.ts` (проверка `store.find`
+перед `save`).
 
 Исключения — нет.
 
