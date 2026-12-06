@@ -146,7 +146,7 @@ enum), `src/application/use-cases/download-job.use-case.ts`,
 Зависший, но не упавший процесс должен быть перезапущен оркестратором.
 
 Почему — liveness по «процесс запущен» не отличает зависание от работы и требует ручного ребута.
-Эталон — `kanalveschaniya/src/presentation/health.handler.ts`.
+Эталон — `kanalveschaniya/src/presentation/handlers/health.handler.ts`.
 
 Исключения — нет.
 
