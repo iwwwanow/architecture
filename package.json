@@ -11,5 +11,6 @@
     "check:etalons": "bun run scripts/check-etalons.ts",
     "rules:index": "bun run scripts/index-rules.ts",
     "test": "bun test"
-  }
+  },
+  "license": "MIT"
 }
