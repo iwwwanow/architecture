@@ -33,18 +33,15 @@
 
 ## arch-uc-03 — Тест рядом с юс-кейсом
 
-**Status:** draft
+**Status:** deprecated
 **Applies to:** all
 **Enforced by:** review
 **Since:** 1.0.0
+**Deprecated:** слито с `arch-nam-02`: место и имя теста — правило имён, а не форма юс-кейса.
+**Replaced by:** arch-nam-02
 
-Один файл теста на юс-кейс, рядом с ним: `<name>.use-case.test.ts`. Общий сценарий проверяется
-через фейки портов, а не через реальный адаптер.
-
-Почему — тест переезжает вместе с юс-кейсом и виден при его чтении.
-Эталон — `xtc-toaster/packages/web/src/application/use-cases/graph/connect-link.use-case.test.ts`.
-
-Исключения — интеграционный сценарий может жить в `tests/` проекта.
+Тест юс-кейса лежит рядом и называется `<name>.use-case.test.ts`; интеграционный сценарий — в
+`tests/`. Актуальная формулировка — `arch-nam-02`.
 
 ## arch-uc-04 — Порт принадлежит вызывающему
 

@@ -17,7 +17,7 @@
 | arch-bnd-08 | `entrypoints` — единственный вход | draft | web, service | [boundaries.md](boundaries.md) |
 | arch-uc-01 | Один юс-кейс = одна операция | draft | all | [use-cases.md](use-cases.md) |
 | arch-uc-02 | Зависимости инжектятся | draft | all | [use-cases.md](use-cases.md) |
-| arch-uc-03 | Тест рядом с юс-кейсом | draft | all | [use-cases.md](use-cases.md) |
+| arch-uc-03 | Тест рядом с юс-кейсом | deprecated | all | [use-cases.md](use-cases.md) |
 | arch-uc-04 | Порт принадлежит вызывающему | draft | all | [use-cases.md](use-cases.md) |
 | arch-uc-05 | Репозиторий ≠ порт | draft | all | [use-cases.md](use-cases.md) |
 | arch-uc-06 | Адаптер реализует один порт | draft | all | [use-cases.md](use-cases.md) |
@@ -47,8 +47,8 @@
 | arch-db-02 | Миграции применяются на старте | draft | service | [data.md](data.md) |
 | arch-doc-01 | Код — источник истины | draft | all | [docs.md](docs.md) |
 | arch-doc-02 | Одна диаграмма — один вопрос | draft | all | [docs.md](docs.md) |
-| arch-doc-03 | Правило ссылается на дневник | draft | all | [docs.md](docs.md) |
-| arch-doc-04 | Правило — в плейбуке, версия — в проекте | draft | all | [docs.md](docs.md) |
+| arch-doc-03 | Правило ссылается на дневник | deprecated | all | [docs.md](docs.md) |
+| arch-doc-04 | Правило — в плейбуке, причина — в дневнике | draft | all | [docs.md](docs.md) |
 | arch-tst-01 | Typecheck, lint и тесты гейтят релиз | draft | all | [testing.md](testing.md) |
 | arch-tst-02 | Тесты в окружении, близком к проду | draft | all | [testing.md](testing.md) |
 | arch-tst-03 | Недетерминизм изолирован | draft | all | [testing.md](testing.md) |
