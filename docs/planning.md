@@ -18,7 +18,9 @@
 - [x] Привести `kanalveschaniya` к профилю `service`: слои, имена, локализация, логгер, store —
       ветка `refactor/architecture-audit`; правила обновлены под её решения (см. «Решения 06.12»).
 - [ ] `kanalveschaniya`: записать отступление `tst-01` (линтера нет) с датой и условием снятия,
-      перевести тесты юс-кейсов на фейки (`nam-02`, `tst-04`), добавить таймауты (`rel-05`).
+      перевести тесты юс-кейсов на фейки (`nam-02`, `tst-04`), добавить таймауты (`rel-05`);
+      перенести `src/application/localization/` → `src/presentation/localization/` и `src/main.ts` →
+      `src/entrypoints/main.ts`, notifier — на `{ key, params }` + renderer из `composition`.
 - [ ] `xtc-toaster/packages/lib`: привести к дереву профиля (`src/`) или зафиксировать корневое
       дерево; сейчас `main.ts` и слои лежат в корне пакета.
 - [ ] Прогнать `architecture-audit` на `xtc-toaster` и `kanalveschaniya`, решения по найденному
@@ -37,8 +39,8 @@
       (соединение), исходящий — только `.adapter.ts` (`bnd-06`, `nam-01`).
 - [x] Логгер — порт в `application` + один адаптер; redaction на записи, реестр секретов — в
       infrastructure (`rel-02`). Модуля `src/logger.ts` больше нет.
-- [x] Локализация — по потребителям: web — `presentation/localization/`, service —
-      `application/localization/` (`txt-01`).
+- [x] Локализация — только `presentation/localization/`; `application` описывает сообщение
+      `{ key, params }`, `infrastructure` получает рендерер через `composition` (`txt-01`).
 - [x] Хранилище одного адаптера — `*.store.ts` в `infrastructure/repositories/`, не репозиторий
       (`uc-05`, `nam-01`).
 - [x] `/healthz` — liveness event loop; проверка зависимости только с реакцией на сигнал (`rel-08`).

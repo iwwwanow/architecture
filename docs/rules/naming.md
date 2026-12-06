@@ -14,8 +14,8 @@
 `store` (хранилище одного адаптера, `uc-05`) → `infrastructure/repositories/`, `store.svelte` →
 `presentation/state/`, `adapter` → `infrastructure/adapters/`, `helper` →
 `infrastructure/adapters/shared/`, `worker` → `infrastructure/workers/`, `db` → `infrastructure/db/`,
-`schema` → `infrastructure/db/schema/`, `localization` → `application/localization/` (service) и
-`presentation/localization/` (web), `mapper` → `application/mappers/`, `util` → `application/shared/`,
+`schema` → `infrastructure/db/schema/`, `localization` → `presentation/localization/` (web и service),
+`mapper` → `application/mappers/`, `util` → `application/shared/`,
 `presentation/**` и `infrastructure/db/utils/`, `module` → `composition/`, `context` →
 `presentation/state/`, `hook` → `presentation/hooks/`, `component` → `presentation/components/**`,
 `layout` → `presentation/layouts/`, `handler` → `presentation/handlers/`, `transport` →
@@ -33,9 +33,9 @@
 Эталон — `iwwwanow_architecture/packages/eslint-config/src/naming.js` (`SCOPES`, `SCOPE_DIRS`);
 покрывает web, service-скоупы пока держатся на ревью.
 
-Исключения — `index.ts` в любой директории; `main.ts` — в `entrypoints/` (web) или корне `src/`
-(service; в lib это публичный баррель); `config.ts` и `config.test.ts` — в корне `src` (web и
-service); `root.module.ts` — в `composition/`; файлы `domain/` называются по понятию без скоупа
+Исключения — `index.ts` в любой директории; `main.ts` — в `entrypoints/` (web и service); в lib это
+публичный баррель; `config.ts` и `config.test.ts` — в корне `src` (web и service);
+`root.module.ts` — в `composition/`; файлы `domain/` называются по понятию без скоупа
 (`queue.ts`, `block-reason.ts`, `resource.ts`) — слой уже задан директорией, скоуп повторял бы имя
 модели. Файл локали `<lang>.localization.json` в `localization/` проверяет тест локализации
 (`txt-01`), а не линтер.

@@ -113,7 +113,9 @@
 `transport` — жизненный цикл соединения (`presentation/transport/`), `component` — UI. `transport` —
 не отдельный процесс и не адаптер: он держит соединение и передаёт события хендлеру. Почему — одна
 технология в двух ролях: смешение прячет направление вызова, и границу нельзя проверить ни глазом, ни
-линтером. Эталон — `kanalveschaniya/src/presentation/transport/telegram.transport.ts` (входящий)
+линтером. Если компонент вызывает юс-кейс, он входящий по определению — даже если говорит по Telegram
+API. Компонент, который одновременно реализует порт и вызывает юс-кейсы, делится на два: адаптер и
+драйвер. Эталон — `kanalveschaniya/src/presentation/transport/telegram.transport.ts` (входящий)
 против `src/infrastructure/adapters/telegram-channel-cache.adapter.ts` (исходящий): оба Telegram,
 разные роли.
 
@@ -143,8 +145,8 @@ playhead, жест мышью) — `presentation`.
 **Since:** 1.1.0
 
 `entrypoints` — единственный вход в процесс: импортирует `composition` и слои через баррели, а сам не
-импортируется никем. `main.ts` живёт **только** в `entrypoints/` (web) или в корне `src/` (service);
-других мест нет. Здесь читается конфиг, вызывается `composeApp(config)` и начинается lifecycle.
+импортируется никем. `main.ts` живёт **только** в `entrypoints/` (web и service); других мест нет.
+Здесь читается конфиг, вызывается `composeApp(config)` и начинается lifecycle.
 
 В `entrypoints/` — только файлы входа (`main.ts`, отладочный вход): конфиг, `composeApp`, сигналы,
 exit code. Логики, выбора реализаций и общих помощников здесь нет — они уходят в `composition/` или
