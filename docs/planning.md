@@ -11,13 +11,16 @@
 
 ## Дальше
 
-- [ ] Отрефакторить второй пакет `xtc-toaster` (`contract` или `server`) по правилам — первая
-      проверка на другой природе кода; каждое трение — правка правила.
-- [ ] Разметить `kanalveschaniya` против правил: порты в `domain`, фабрики вместо `execute` —
-      записать отступления в его `AGENTS.md` или исправить.
+- [ ] Привести правила в порядок по ревью 06.12: сначала проверки в `scripts/`, затем
+      формулировки и профили — `docs/backlog/2026-12-06_playbook-review-decisions.md`.
+- [ ] Отрефакторить `packages/server` у `xtc-toaster` под профиль `service` — первая проверка на
+      другой природе кода; каждое трение — правка правила.
+- [ ] Привести `kanalveschaniya` к правилам (отступления не записываем) —
+      `iwwwanow_kanalveschaniya/docs/backlog/2026-12-06_playbook-refactor.md`.
 - [ ] Прогнать `architecture-audit` на `xtc-toaster` и `kanalveschaniya`, решения по найденному
       зафиксировать.
-- [ ] Вынести общий `@iwwwanow/eslint-config` (границы, имена, скоупы) в пакет с версией.
+- [ ] Вынести общий `@iwwwanow/eslint-config` (границы, имена, скоупы) в пакет с версией:
+      сборка и публикация в GitHub Packages через GitHub Actions, проекты подключают из реестра.
 - [x] Указатель на плейбук и граница «только личные проекты» в `private/.agents/AGENTS.md`
       (раздел «Architecture playbook», 05.12).
 
