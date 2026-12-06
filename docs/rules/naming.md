@@ -13,7 +13,8 @@
 `*.port.ts` → `application/ports/`, `*.adapter.ts` → `infrastructure/adapters/`,
 `*.repository.ts` → `application/repositories/` и `infrastructure/repositories/`,
 `*.mapper.ts` → `application/mappers/`, `*.util.ts` → `application/shared/` и `presentation/`,
-`*.store.svelte.ts` → `presentation/state/`, `*.hook.ts` → `presentation/hooks/`,
+`*.localization.json` → `**/localization/` (файл на локаль), `*.store.svelte.ts` → `presentation/state/`,
+`*.hook.ts` → `presentation/hooks/`,
 `*.component.svelte` → `presentation/components/`, `*.layout.svelte` → `presentation/layouts/`,
 `*.module.ts` → `composition/`, `*.entrypoint.*` → `entrypoints/`.
 

@@ -41,7 +41,7 @@
 | arch-rel-06 | Startup recovery | draft | service | [reliability.md](reliability.md) |
 | arch-rel-07 | Ретраи идемпотентны | draft | service | [reliability.md](reliability.md) |
 | arch-rel-08 | Health отражает живость | draft | service | [reliability.md](reliability.md) |
-| arch-txt-01 | Тексты в одном файле | draft | web, service | [texts.md](texts.md) |
+| arch-txt-01 | Тексты в файле на локаль | draft | web, service | [texts.md](texts.md) |
 | arch-db-01 | Схема в infrastructure, SQL только в репозиториях | draft | service | [data.md](data.md) |
 | arch-db-02 | Миграции применяются на старте | draft | service | [data.md](data.md) |
 | arch-doc-01 | Код — источник истины | draft | all | [docs.md](docs.md) |
