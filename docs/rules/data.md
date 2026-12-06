@@ -30,6 +30,6 @@ query builder'ом, остаётся в репозитории.
 
 Почему — откат образа на несовместимую схему невозможен; это должно быть явным событием, а не
 сюрпризом при деплое. Эталон — `kanalveschaniya/src/infrastructure/db/app-db.ts`,
-`drizzle/app/`, `docs/planning.md` (3.0.0 и бэкап `DATA_DIR`).
+`drizzle/app/`, `kanalveschaniya/docs/planning.md` (3.0.0 и бэкап `DATA_DIR`).
 
 Исключения — нет.
