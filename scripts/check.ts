@@ -34,15 +34,50 @@ function markdownFiles(dir: string): string[] {
   return files;
 }
 
-for (const file of markdownFiles(ROOT)) {
-  const lines = readFileSync(file, "utf8").split("\n");
-  let fenced = false;
+/**
+ * Marks lines that are code: fenced blocks (a fence closes only on the same character and length)
+ * and indented blocks (four spaces or a tab), where `[text](target)` is a sample, not a link.
+ */
+function codeLines(lines: string[]): boolean[] {
+  const flags: boolean[] = [];
+  let fence: { char: string; length: number } | null = null;
+  let indented = false;
+
   lines.forEach((line, index) => {
-    if (/^\s*(```|~~~)/.test(line)) {
-      fenced = !fenced;
+    if (fence) {
+      flags[index] = true;
+      const close = /^\s*(`{3,}|~{3,})\s*$/.exec(line);
+      if (close && close[1][0] === fence.char && close[1].length >= fence.length) fence = null;
       return;
     }
-    if (fenced) return;
+    const open = /^\s*(`{3,}|~{3,})/.exec(line);
+    if (open) {
+      fence = { char: open[1][0], length: open[1].length };
+      flags[index] = true;
+      indented = false;
+      return;
+    }
+    if (/^( {4}|\t)/.test(line)) {
+      flags[index] = true;
+      indented = true;
+      return;
+    }
+    // A blank line does not end an indented block; the next unindented line does.
+    if (line.trim() === "") {
+      flags[index] = indented;
+      return;
+    }
+    indented = false;
+  });
+
+  return flags;
+}
+
+for (const file of markdownFiles(ROOT)) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  const code = codeLines(lines);
+  lines.forEach((line, index) => {
+    if (code[index]) return;
     const re = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
     let match: RegExpExecArray | null;
     while ((match = re.exec(line))) {
