@@ -1,3 +1,10 @@
+# [1.5.0](https://github.com/iwwwanow/architecture/compare/v1.4.0...v1.5.0) (2026-12-07)
+
+
+### Features
+
+* **rules:** move txt-02 to draft with the service and web etalons ([5d2c267](https://github.com/iwwwanow/architecture/commit/5d2c267087ea0a0d4a4629346a8d048bf9be3d58))
+
 # [1.4.0](https://github.com/iwwwanow/architecture/compare/v1.3.1...v1.4.0) (2026-12-07)
 
 
