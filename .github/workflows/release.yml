@@ -33,6 +33,10 @@ jobs:
       - name: Check
         run: bun run check
 
+      # declarations are built from the JSDoc and shipped in the tarball, never committed
+      - name: Types
+        run: bun run types
+
   release:
     name: Semantic Release
     runs-on: ubuntu-latest
@@ -45,6 +49,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      # published tarball carries `types/`, built from the JSDoc by `prepack`
+      - name: Types
+        run: bun run types
 
       - uses: actions/setup-node@v7
         with:

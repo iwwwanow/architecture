@@ -5,21 +5,26 @@
   "type": "module",
   "exports": {
     "./web": {
-      "types": "./src/web.d.ts",
+      "types": "./types/web.d.ts",
       "default": "./src/web.js"
     },
     "./service": {
-      "types": "./src/service.d.ts",
+      "types": "./types/service.d.ts",
       "default": "./src/service.js"
     },
     "./naming": {
-      "types": "./src/naming.d.ts",
+      "types": "./types/naming.d.ts",
       "default": "./src/naming.js"
     }
   },
   "files": [
-    "src"
+    "src",
+    "types"
   ],
+  "scripts": {
+    "build:types": "tsc -p tsconfig.build.json",
+    "prepack": "tsc -p tsconfig.build.json"
+  },
   "sideEffects": false,
   "engines": {
     "node": ">=20"
