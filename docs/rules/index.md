@@ -33,6 +33,7 @@
 | arch-nam-03 | Баррель на директорию | draft | all | [naming.md](naming.md) |
 | arch-nam-04 | Импорты между слоями — через баррели | draft | all | [naming.md](naming.md) |
 | arch-nam-05 | Один модуль — одна ответственность | draft | all | [naming.md](naming.md) |
+| arch-nam-06 | Маппер переводит одну пару форматов | draft | web, service | [naming.md](naming.md) |
 | arch-rel-01 | Конфиг: схема, один раз, на старте | draft | service | [reliability.md](reliability.md) |
 | arch-rel-02 | Логи и секреты | draft | service | [reliability.md](reliability.md) |
 | arch-rel-03 | Обработчики процесса | draft | service | [reliability.md](reliability.md) |
