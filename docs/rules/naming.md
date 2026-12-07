@@ -12,22 +12,23 @@
 `application/entities/`, `use-case` → `application/use-cases/**` (вложенность по областям), `port` →
 `application/ports/`, `repository` → `application/repositories/` и `infrastructure/repositories/`,
 `store` (хранилище одного адаптера, `uc-05`) → `infrastructure/repositories/`, `store.svelte` →
-`presentation/state/`, `adapter` → `infrastructure/adapters/`, `helper` →
+`infrastructure/presentation/state/`, `adapter` → `infrastructure/adapters/`, `helper` →
 `infrastructure/adapters/shared/`, `worker` → `infrastructure/workers/`, `db` → `infrastructure/db/`,
-`schema` → `infrastructure/db/schema/`, `localization` → `presentation/localization/` (web и service),
-`mapper` → `application/mappers/`, `util` → `application/shared/`,
-`presentation/**` и `infrastructure/db/utils/`, `module` → `composition/`, `context` →
-`presentation/state/`, `hook` → `presentation/hooks/`, `component` → `presentation/components/**`,
-`layout` → `presentation/layouts/`, `handler` → `presentation/handlers/`, `transport` →
-`presentation/transport/`, `entrypoint` → `entrypoints/`.
+`schema` → `infrastructure/db/schema/`, `localization` → `infrastructure/localization/`,
+`mapper` → `application/mappers/`, `util` → `application/shared/`, `infrastructure/presentation/**`
+и `infrastructure/db/utils/`, `module` → `composition/`, `context` →
+`infrastructure/presentation/state/`, `hook` → `infrastructure/presentation/hooks/`, `component` →
+`infrastructure/presentation/components/**`, `layout` → `infrastructure/presentation/layouts/`,
+`handler` → `infrastructure/presentation/handlers/`, `transport` →
+`infrastructure/presentation/transport/`, `entrypoint` → `entrypoints/`.
 
 Скоуп расширяется суффиксом, а не новым словом: `.test` — тест рядом с проверяемым файлом, имя
 повторяет имя файла (`move-nodes.use-case.test.ts`, `telegram-resource-refs.store.test.ts`); в
 `domain/` тест — `<name>.test.ts` (`block-reason.test.ts`), у конфига — `config.test.ts`. `.svelte` —
 файл с реактивностью фреймворка (`store.svelte`, `hook.svelte`, `repository.svelte` — только в
 `infrastructure/repositories/`). Компоненты графа называются по роли внутри своей директории:
-`*-node.component.svelte` в `presentation/components/nodes/`, `*-panel.component.svelte` в
-`presentation/components/panels/`.
+`*-node.component.svelte` в `infrastructure/presentation/components/nodes/`,
+`*-panel.component.svelte` в `infrastructure/presentation/components/panels/`.
 
 Почему — скоуп и дерево проверяют друг друга: файл знает свою роль, директория — свой набор ролей.
 Эталон — `iwwwanow_architecture/packages/eslint-config/src/naming.js` (`SCOPES`, `SCOPE_DIRS`);
@@ -81,9 +82,9 @@ default-экспортов не работает.
 **Enforced by:** eslint-plugin-import-x (web); review
 **Since:** 1.0.0
 
-Между слоями импорт идёт через баррель слоя; внутри `presentation` и `infrastructure` — через
-`index.ts` директории. Глубокие относительные пути через границу слоя запрещены.
-`application` компонует свои модули напрямую (баррель на себя замкнул бы цикл).
+Между слоями импорт идёт через баррель слоя; внутри `infrastructure` — через баррель суб-области
+(`presentation`, `adapters`, `workers`, `localization`), внутри `application` — напрямую (баррель на
+себя замкнул бы цикл). Глубокие относительные пути через границу слоя запрещены.
 
 Почему — границу видно в импорте, а перенос файла внутри слоя не ломает потребителей.
 Эталон — `xtc-toaster/packages/web/eslint.config.js` (`import-x/no-internal-modules`).

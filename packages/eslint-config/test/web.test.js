@@ -78,6 +78,8 @@ describe("naming", () => {
   test("lists the web scopes and pins the two plain entry files", () => {
     expect(SCOPES).toContain("use-case");
     expect(SCOPES).toContain("component");
+    expect(SCOPES).toContain("localization");
+    expect(SCOPE_DIRS["*.localization.ts"]).toBe("**/infrastructure/localization/");
     expect(SCOPE_DIRS["@(main).ts"]).toBe("**/entrypoints/");
     expect(SCOPE_DIRS["@(config).ts"]).toBe("@(src)/");
     expect(ANY_NAME).toContain("index|main|config");

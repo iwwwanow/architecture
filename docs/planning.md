@@ -19,8 +19,9 @@
       ветка `refactor/architecture-audit`; правила обновлены под её решения (см. «Решения 06.12»).
 - [ ] `kanalveschaniya`: записать отступление `tst-01` (линтера нет) с датой и условием снятия,
       перевести тесты юс-кейсов на фейки (`nam-02`, `tst-04`), добавить таймауты (`rel-05`);
-      перенести `src/application/localization/` → `src/presentation/localization/` и `src/main.ts` →
-      `src/entrypoints/main.ts`, notifier — на `{ key, params }` + renderer из `composition`.
+      перенести `src/presentation/` → `src/infrastructure/presentation/`,
+      `src/application/localization/` → `src/infrastructure/localization/`, `src/main.ts` →
+      `src/entrypoints/main.ts`; notifier — на `{ key, params }`, `t` из `infrastructure/localization`.
 - [ ] `xtc-toaster/packages/lib`: привести к дереву профиля (`src/`) или зафиксировать корневое
       дерево; сейчас `main.ts` и слои лежат в корне пакета.
 - [ ] Прогнать `architecture-audit` на `xtc-toaster` и `kanalveschaniya`, решения по найденному
@@ -35,23 +36,31 @@
 
 ## Решения 06.12 (после `kanalveschaniya`)
 
-- [x] `presentation` — верхний слой `src/`; входящий адаптер — `handler` (событие) или `transport`
-      (соединение), исходящий — только `.adapter.ts` (`bnd-06`, `nam-01`).
+- [x] `infrastructure` — внешний контур: `presentation`, `adapters`, `workers`, `localization` на
+      одном уровне; `presentation` — не отдельный слой (`bnd-01`, `bnd-02`, `bnd-04`, `nam-01`).
+- [x] Входящий адаптер — `handler`/`transport` в `infrastructure/presentation`, исходящий — только
+      `.adapter.ts` в `infrastructure/adapters`; `worker` — драйвер в `infrastructure/workers` и
+      вызывает юс-кейсы (`bnd-06`).
 - [x] Логгер — порт в `application` + один адаптер; redaction на записи, реестр секретов — в
       infrastructure (`rel-02`). Модуля `src/logger.ts` больше нет.
-- [x] Локализация — только `presentation/localization/`; `application` описывает сообщение
-      `{ key, params }`, `infrastructure` получает рендерер через `composition` (`txt-01`).
+- [x] Локализация — `infrastructure/localization/`; `application` описывает сообщение
+      `{ key, params }`, а `presentation`, `adapters` и `workers` читают `t` из своего слоя
+      (`txt-01`).
 - [x] Хранилище одного адаптера — `*.store.ts` в `infrastructure/repositories/`, не репозиторий
       (`uc-05`, `nam-01`).
 - [x] `/healthz` — liveness event loop; проверка зависимости только с реакцией на сигнал (`rel-08`).
 - [x] `Enforced by` у `bnd`/`nam`/`uc`: линтер указан для web, для service/lib — `review`, пока нет
       конфига.
 - [x] Загрузчик локали — `t.localization.ts` (`txt-01`, `nam-01`).
-- [ ] `xtc-toaster`: переименовать `localization.util.ts` → `t.localization.ts`, обновить импорты и
-      тест; после этого обновить эталон `txt-01`.
+- [x] `bnd-05`/`bnd-08`: `main.ts` только в `entrypoints`, lifecycle — в `bnd-08`, `bnd-05` — только
+      сборка.
 - [x] Свести дубли: `nam-02`/`uc-03`, `bnd-04`/`nam-03`/`nam-04`, `uc-05`/`sta-05`,
       `doc-03`/`doc-04`; `uc-03` и `doc-03` — `deprecated`, ID не переиспользованы.
-- [ ] `bnd-05`/`bnd-08` (`main.ts`: сборка vs вход) — обсуждение, не трогали.
+- [ ] `xtc-toaster` и `kanalveschaniya`: перенести `presentation` и `localization` под
+      `infrastructure/`, переименовать `localization.util.ts` → `t.localization.ts`, обновить импорты
+      и тесты.
+- [ ] `@iwwwanow/eslint-config`: перевести скоупы на `infrastructure/presentation` и
+      `infrastructure/localization`, выпустить мажорный релиз после переезда проектов.
 
 ## Открытые вопросы
 

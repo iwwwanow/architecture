@@ -150,7 +150,8 @@ enum), `src/application/use-cases/download-job.use-case.ts`,
 Почему — liveness по «процесс запущен» не отличает зависание от работы и требует ручного ребута;
 проверка БД без реакции на `unhealthy` ничего не лечит —
 `kanalveschaniya/docs/backlog/2026-10-15_healthz-no-db-check-docker-no-restart.md`. Эталон —
-`kanalveschaniya/src/presentation/handlers/health.handler.ts`.
+`kanalveschaniya/src/presentation/handlers/health.handler.ts` (текущее место; целевое —
+`infrastructure/presentation/handlers/`).
 
 Исключения — нет.
 

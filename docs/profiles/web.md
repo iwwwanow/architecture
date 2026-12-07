@@ -8,8 +8,11 @@
 src/
 ├── application/            # юс-кейсы, порты, репозитории (интерфейсы), entities,
 │                           # mappers/ и shared/ — без I/O
-├── infrastructure/         # адаптеры портов, реализации репозиториев
-├── presentation/           # view model, компоненты, хуки, локализация, стили
+├── infrastructure/
+│   ├── presentation/       # входящие адаптеры: view model, компоненты, хуки, стили
+│   ├── adapters/           # исходящие адаптеры портов
+│   ├── repositories/       # реализации репозиториев
+│   └── localization/       # тексты и t.localization.ts
 ├── composition/            # сборка: один модуль на слой + root.module.ts, index.ts — баррель
 │   ├── infrastructure.module.ts
 │   ├── application.module.ts
@@ -40,4 +43,5 @@ src/
 - Клавиатура и встроенные горячие клавиши фреймворка не конфликтуют: поведение фреймворка
   отключается явно.
 
-Эталон — `xtc-toaster`, `packages/web/src` (ветка `refactor/architecture`).
+Эталон — `xtc-toaster`, `packages/web/src` (ветка `refactor/architecture`); переезд `presentation` и
+`localization` под `infrastructure` — долг.
