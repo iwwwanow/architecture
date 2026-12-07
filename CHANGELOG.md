@@ -1,3 +1,10 @@
+# [1.6.0](https://github.com/iwwwanow/architecture/compare/v1.5.0...v1.6.0) (2026-12-07)
+
+
+### Features
+
+* **eslint-config:** make infrastructure sub-areas boundaries in the service profile ([be797e5](https://github.com/iwwwanow/architecture/commit/be797e53a71f256196ad129d1a20d4d22c1ee5db))
+
 # [1.5.0](https://github.com/iwwwanow/architecture/compare/v1.4.0...v1.5.0) (2026-12-07)
 
 
