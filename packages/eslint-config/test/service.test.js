@@ -19,11 +19,109 @@ describe("service config", () => {
     const boundaries = block(config, "boundaries/dependencies");
 
     expect(boundaries.settings["boundaries/root-path"]).toBe("/project");
-    expect(boundaries.settings["boundaries/elements"]).toEqual(
+    const elements = boundaries.settings["boundaries/elements"];
+    expect(elements.filter((element) => !element.exclusive)).toEqual(
       ["entrypoints", "composition", "application", "domain", "infrastructure"].map((type) => ({
         type,
         pattern: `src/${type}`,
       })),
+    );
+  });
+
+  test("splits infrastructure into exclusive sub-area elements", () => {
+    const elements = block(service(), "boundaries/dependencies").settings["boundaries/elements"];
+    const areas = ["presentation", "adapters", "workers", "repositories", "db", "localization", "shared"];
+
+    for (const area of areas) {
+      expect(elements).toContainEqual({
+        type: area,
+        pattern: `src/infrastructure/${area}`,
+        exclusive: true,
+      });
+    }
+
+    // A later descriptor would leave both types on the file, with `infrastructure` as the main one.
+    const general = elements.findIndex((element) => element.pattern === "src/infrastructure");
+    for (const area of areas) {
+      const index = elements.findIndex((element) => element.pattern === `src/infrastructure/${area}`);
+      expect(index).toBeLessThan(general);
+    }
+  });
+
+  test("gives each infrastructure sub-area its own direction", () => {
+    const targets = (type) =>
+      (Array.isArray(policy(service(), type).allow.to) ? policy(service(), type).allow.to : [policy(service(), type).allow.to])
+        .filter((item) => item.element)
+        .flatMap((item) => (Array.isArray(item.element.type) ? item.element.type : [item.element.type]));
+    const external = (type) => {
+      const to = policy(service(), type).allow.to;
+      return (Array.isArray(to) ? to : [to]).some((item) => item.module?.origin?.includes("external"));
+    };
+
+    expect(targets("presentation")).toEqual(["application", "domain", "localization", "shared"]);
+    expect(targets("adapters")).toEqual(["application", "domain", "shared"]);
+    expect(targets("workers")).toEqual(["application", "domain", "repositories", "shared"]);
+    expect(targets("repositories")).toEqual(["application", "domain", "shared"]);
+    expect(targets("db")).toEqual(["domain", "shared"]);
+    expect(targets("localization")).toEqual([]);
+    expect(targets("shared")).toEqual(["application", "domain"]);
+
+    // The siblings of an infrastructure sub-area are boundaries, not plumbing.
+    expect(targets("presentation")).not.toContain("adapters");
+    expect(targets("presentation")).not.toContain("workers");
+    expect(targets("adapters")).not.toContain("presentation");
+    expect(targets("repositories")).not.toContain("db");
+    expect(targets("localization")).not.toContain("shared");
+
+    for (const area of ["presentation", "adapters", "workers", "repositories", "db", "localization", "shared"]) {
+      expect(external(area)).toBe(true);
+    }
+  });
+
+  test("lets composition and entrypoints reach the sub-area barrels", () => {
+    const allowedTypes = (type) => {
+      const to = policy(service(), type).allow.to;
+      return (Array.isArray(to) ? to : [to]).flatMap((item) =>
+        Array.isArray(item.element?.type) ? item.element.type : [item.element?.type],
+      );
+    };
+
+    for (const type of ["composition", "entrypoints"]) {
+      expect(allowedTypes(type)).toEqual(
+        expect.arrayContaining([
+          "presentation",
+          "adapters",
+          "workers",
+          "repositories",
+          "db",
+          "localization",
+          "shared",
+        ]),
+      );
+    }
+  });
+
+  test("keeps the infrastructure barrel and the tests open to every sub-area", () => {
+    const config = service();
+    const barrel = policy(config, "infrastructure");
+    expect(barrel.allow.to).toContainEqual({
+      element: {
+        type: ["presentation", "adapters", "workers", "repositories", "db", "localization", "shared"],
+        fileInternalPath: "index.ts",
+      },
+    });
+
+    const tests = config.filter((entry) => entry.rules?.["boundaries/dependencies"]).at(-1);
+    expect(tests.rules["boundaries/dependencies"][1].policies[0].from.element.type).toEqual(
+      expect.arrayContaining([
+        "presentation",
+        "adapters",
+        "workers",
+        "repositories",
+        "db",
+        "localization",
+        "shared",
+      ]),
     );
   });
 
@@ -42,7 +140,18 @@ describe("service config", () => {
     expect(entrypoints.allow.to).toEqual([
       {
         element: {
-          type: ["composition", "application", "infrastructure"],
+          type: [
+            "composition",
+            "presentation",
+            "adapters",
+            "workers",
+            "repositories",
+            "db",
+            "localization",
+            "shared",
+            "infrastructure",
+            "application",
+          ],
           fileInternalPath: "index.ts",
         },
       },

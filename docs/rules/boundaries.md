@@ -10,7 +10,7 @@
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-boundaries (web, direction); review (sub-area imports, service, lib)
+**Enforced by:** eslint-plugin-boundaries (web, service); review (barrels, lib)
 **Since:** 1.0.0
 
 `infrastructure` зависит от `application`, `application` — от `domain`. Обратное направление

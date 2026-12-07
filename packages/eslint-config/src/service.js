@@ -8,6 +8,23 @@ import { ANY_NAME, DOMAIN_NAME, SCOPE_DIRS } from "./naming.js";
 const LAYERS = ["entrypoints", "composition", "application", "domain", "infrastructure"];
 
 /**
+ * Infrastructure sub-areas are boundaries of their own: a sibling import (`presentation` → `adapters`)
+ * is a boundary violation, and each area has its own allowed direction. `exclusive` matters — without
+ * it a file keeps both its sub-area and `infrastructure` as types, and the main type stays
+ * `infrastructure`. Sub-areas are listed before the general layer accordingly. `db` is an area too:
+ * without it a `db/` import from `presentation` would pass as the same layer.
+ */
+const INFRASTRUCTURE_SUB_AREAS = [
+  "presentation",
+  "adapters",
+  "workers",
+  "repositories",
+  "db",
+  "localization",
+  "shared",
+];
+
+/**
  * @typedef {object} ServiceConfigOptions
  * @property {string} [root] project root (where `src/` lives); defaults to `process.cwd()`, pass
  *   `import.meta.dirname` from the project's `eslint.config.js` to make it independent of the cwd.
@@ -31,8 +48,8 @@ function aliasToRegex(alias) {
 }
 
 /**
- * Flat ESLint config for the service profile: layer direction, file names and scopes. Directory
- * barrels and sub-area imports inside `infrastructure` stay on review (bnd-01, nam-04).
+ * Flat ESLint config for the service profile: layer direction, infrastructure sub-areas, file names and
+ * scopes. Directory barrels and sub-area imports inside `infrastructure` stay on review (bnd-01, nam-04).
  *
  * @param {ServiceConfigOptions} [options]
  * @returns {import("eslint").Linter.Config[]}
@@ -50,7 +67,6 @@ export function service(options = {}) {
 
   const sourceFiles = "src/**/*.ts";
   const testFiles = "src/**/*.test.ts";
-  const entities = LAYERS;
 
   // `check-file` checks every matching pattern, so an override and the global allowlist must not
   // overlap: each override gets its own config and the global block ignores its directories.
@@ -65,7 +81,14 @@ export function service(options = {}) {
   const resolver = { typescript: { project: tsconfig } };
   const boundarySettings = {
     "boundaries/root-path": root,
-    "boundaries/elements": LAYERS.map((type) => ({ type, pattern: `src/${type}` })),
+    "boundaries/elements": [
+      ...INFRASTRUCTURE_SUB_AREAS.map((area) => ({
+        type: area,
+        pattern: `src/infrastructure/${area}`,
+        exclusive: true,
+      })),
+      ...LAYERS.map((type) => ({ type, pattern: `src/${type}` })),
+    ],
     "import/resolver": resolver,
     "import-x/resolver": resolver,
   };
@@ -102,7 +125,9 @@ export function service(options = {}) {
     },
     {
       // Dependency direction: entrypoints → composition → layers; infrastructure → application →
-      // domain; application → domain. A cross-layer import goes through the layer's `index.ts`.
+      // domain; application → domain. Inside infrastructure the sub-areas are boundaries themselves:
+      // presentation / adapters / workers / repositories / db / localization / shared, each with its
+      // own direction. A cross-layer import goes through the layer's `index.ts`.
       // Tests are handled after this block: they may cross layers freely, still through barrels.
       files: [sourceFiles],
       ignores: [testFiles],
@@ -121,7 +146,12 @@ export function service(options = {}) {
                   to: [
                     {
                       element: {
-                        type: ["composition", "application", "infrastructure"],
+                        type: [
+                          "composition",
+                          ...INFRASTRUCTURE_SUB_AREAS,
+                          "infrastructure",
+                          "application",
+                        ],
                         fileInternalPath: "index.ts",
                       },
                     },
@@ -134,7 +164,12 @@ export function service(options = {}) {
                   to: [
                     {
                       element: {
-                        type: ["application", "domain", "infrastructure"],
+                        type: [
+                          ...INFRASTRUCTURE_SUB_AREAS,
+                          "infrastructure",
+                          "application",
+                          "domain",
+                        ],
                         fileInternalPath: "index.ts",
                       },
                     },
@@ -143,14 +178,84 @@ export function service(options = {}) {
                 },
               },
               {
+                // An incoming adapter: the scenarios it runs, the texts it shows and the helpers it
+                // shares — not a sibling area (the queue, a repository) behind the application's back.
+                from: { element: { type: "presentation" } },
+                allow: {
+                  to: [
+                    { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
+                    { element: { type: "localization", fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                // An outgoing adapter: one port or repository of the application, and the domain types
+                // its implementation speaks in.
+                from: { element: { type: "adapters" } },
+                allow: {
+                  to: [
+                    { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                // A queue loop: the application's scenarios and the repositories it reads through.
+                from: { element: { type: "workers" } },
+                allow: {
+                  to: [
+                    { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
+                    { element: { type: "repositories", fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                from: { element: { type: "repositories" } },
+                allow: {
+                  to: [
+                    { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                // The database itself: schema and queries; the application reads it through repositories.
+                from: { element: { type: "db" } },
+                allow: {
+                  to: [
+                    { element: { type: "domain", fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                from: { element: { type: "localization" } },
+                allow: { to: { module: { origin: ["external", "core"] } } },
+              },
+              {
+                from: { element: { type: "shared" } },
+                allow: {
+                  to: [
+                    { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
                 from: { element: { type: "infrastructure" } },
                 allow: {
-                  to: {
-                    element: {
-                      type: ["application", "domain"],
-                      fileInternalPath: "index.ts",
-                    },
-                  },
+                  to: [
+                    { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
+                    // The layer barrel re-exports its sub-areas; the parts themselves stay separated.
+                    { element: { type: INFRASTRUCTURE_SUB_AREAS, fileInternalPath: "index.ts" } },
+                  ],
                 },
               },
               {
@@ -163,7 +268,9 @@ export function service(options = {}) {
                 },
               },
               {
-                from: { element: { type: ["entrypoints", "infrastructure"] } },
+                from: {
+                  element: { type: ["entrypoints", "presentation", "infrastructure"] },
+                },
                 allow: { to: { module: { origin: ["external", "core"] } } },
               },
             ],
@@ -183,10 +290,15 @@ export function service(options = {}) {
             checkAllOrigins: true,
             policies: [
               {
-                from: { element: { type: entities } },
+                from: { element: { type: [...LAYERS, ...INFRASTRUCTURE_SUB_AREAS] } },
                 allow: {
                   to: [
-                    { element: { type: LAYERS, fileInternalPath: "index.ts" } },
+                    {
+                      element: {
+                        type: [...LAYERS, ...INFRASTRUCTURE_SUB_AREAS],
+                        fileInternalPath: "index.ts",
+                      },
+                    },
                     { module: { origin: ["external", "core"] } },
                   ],
                 },
