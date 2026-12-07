@@ -1,3 +1,11 @@
+## [1.7.1](https://github.com/iwwwanow/architecture/compare/v1.7.0...v1.7.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **eslint-config:** build type declarations from JSDoc in CI ([16f7f4e](https://github.com/iwwwanow/architecture/commit/16f7f4e59fbbdd2cb3a02de18ea5148a0075257e))
+* **eslint-config:** build types in the check job and ship them as an artifact ([366492e](https://github.com/iwwwanow/architecture/commit/366492e8c7a623c12f1dc667f45298a86d948fc4))
+
 # [1.7.0](https://github.com/iwwwanow/architecture/compare/v1.6.1...v1.7.0) (2026-12-07)
 
 
