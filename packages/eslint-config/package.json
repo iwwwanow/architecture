@@ -4,9 +4,18 @@
   "description": "Flat ESLint config for iwwwanow personal projects: architecture boundaries, names and scopes",
   "type": "module",
   "exports": {
-    "./web": "./src/web.js",
-    "./service": "./src/service.js",
-    "./naming": "./src/naming.js"
+    "./web": {
+      "types": "./src/web.d.ts",
+      "default": "./src/web.js"
+    },
+    "./service": {
+      "types": "./src/service.d.ts",
+      "default": "./src/service.js"
+    },
+    "./naming": {
+      "types": "./src/naming.d.ts",
+      "default": "./src/naming.js"
+    }
   },
   "files": [
     "src"
