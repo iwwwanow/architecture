@@ -14,11 +14,12 @@ src/
 │   └── shared/         # чистые помощники (*.util.ts)
 ├── infrastructure/
 │   ├── presentation/   # входящие адаптеры: handlers/, transport/, utils/
-│   ├── adapters/       # реализации портов; shared/ — помощники без порта (*.helper.ts)
+│   ├── adapters/       # реализации портов
 │   ├── repositories/   # реализации репозиториев; *.store.ts — хранилище одного адаптера
 │   ├── db/             # *.db.ts, schema/*.schema.ts, utils/*.util.ts, миграции
 │   ├── workers/        # циклы обработки очереди (*.worker.ts)
-│   └── localization/   # тексты и t.localization.ts
+│   ├── localization/   # тексты и t.localization.ts
+│   └── shared/         # общие помощники (*.helper.ts), порт не реализуют
 ├── composition/        # infrastructure.module.ts → application.module.ts →
 │                       # presentation.module.ts, root.module.ts, index.ts
 ├── config.ts           # единственное чтение process.env, схема и валидация

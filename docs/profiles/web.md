@@ -12,7 +12,8 @@ src/
 │   ├── presentation/       # входящие адаптеры: view model, компоненты, хуки, стили
 │   ├── adapters/           # исходящие адаптеры портов
 │   ├── repositories/       # реализации репозиториев
-│   └── localization/       # тексты и t.localization.ts
+│   ├── localization/       # тексты и t.localization.ts
+│   └── shared/             # общие помощники (*.helper.ts)
 ├── composition/            # сборка: один модуль на слой + root.module.ts, index.ts — баррель
 │   ├── infrastructure.module.ts
 │   ├── application.module.ts

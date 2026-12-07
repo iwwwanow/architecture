@@ -13,7 +13,7 @@
 `application/ports/`, `repository` → `application/repositories/` и `infrastructure/repositories/`,
 `store` (хранилище одного адаптера, `uc-05`) → `infrastructure/repositories/`, `store.svelte` →
 `infrastructure/presentation/state/`, `adapter` → `infrastructure/adapters/`, `helper` →
-`infrastructure/adapters/shared/`, `worker` → `infrastructure/workers/`, `db` → `infrastructure/db/`,
+`infrastructure/shared/`, `worker` → `infrastructure/workers/`, `db` → `infrastructure/db/`,
 `schema` → `infrastructure/db/schema/`, `localization` → `infrastructure/localization/`,
 `mapper` → `application/mappers/`, `util` → `application/shared/`, `infrastructure/presentation/**`
 и `infrastructure/db/utils/`, `module` → `composition/`, `context` →
@@ -83,8 +83,8 @@ default-экспортов не работает.
 **Since:** 1.0.0
 
 Между слоями импорт идёт через баррель слоя; внутри `infrastructure` — через баррель суб-области
-(`presentation`, `adapters`, `workers`, `localization`), внутри `application` — напрямую (баррель на
-себя замкнул бы цикл). Глубокие относительные пути через границу слоя запрещены.
+(`presentation`, `adapters`, `workers`, `localization`, `shared`), внутри `application` — напрямую
+(баррель на себя замкнул бы цикл). Глубокие относительные пути через границу слоя запрещены.
 
 Почему — границу видно в импорте, а перенос файла внутри слоя не ломает потребителей.
 Эталон — `xtc-toaster/packages/web/eslint.config.js` (`import-x/no-internal-modules`).

@@ -20,7 +20,8 @@
 - [ ] `kanalveschaniya`: записать отступление `tst-01` (линтера нет) с датой и условием снятия,
       перевести тесты юс-кейсов на фейки (`nam-02`, `tst-04`), добавить таймауты (`rel-05`);
       перенести `src/presentation/` → `src/infrastructure/presentation/`,
-      `src/application/localization/` → `src/infrastructure/localization/`, `src/main.ts` →
+      `src/application/localization/` → `src/infrastructure/localization/`,
+      `src/infrastructure/adapters/shared/` → `src/infrastructure/shared/`, `src/main.ts` →
       `src/entrypoints/main.ts`; notifier — на `{ key, params }`, `t` из `infrastructure/localization`.
 - [ ] `xtc-toaster/packages/lib`: привести к дереву профиля (`src/`) или зафиксировать корневое
       дерево; сейчас `main.ts` и слои лежат в корне пакета.
@@ -36,8 +37,9 @@
 
 ## Решения 06.12 (после `kanalveschaniya`)
 
-- [x] `infrastructure` — внешний контур: `presentation`, `adapters`, `workers`, `localization` на
-      одном уровне; `presentation` — не отдельный слой (`bnd-01`, `bnd-02`, `bnd-04`, `nam-01`).
+- [x] `infrastructure` — внешний контур: `presentation`, `adapters`, `workers`, `localization`,
+      `shared` на одном уровне; `presentation` — не отдельный слой (`bnd-01`, `bnd-02`, `bnd-04`,
+      `nam-01`).
 - [x] Входящий адаптер — `handler`/`transport` в `infrastructure/presentation`, исходящий — только
       `.adapter.ts` в `infrastructure/adapters`; `worker` — драйвер в `infrastructure/workers` и
       вызывает юс-кейсы (`bnd-06`).
