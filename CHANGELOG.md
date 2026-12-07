@@ -1,3 +1,23 @@
+# [1.2.0](https://github.com/iwwwanow/architecture/compare/v1.1.0...v1.2.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* **profiles:** mark the xtc server and lib layouts as debt ([fa7fa42](https://github.com/iwwwanow/architecture/commit/fa7fa428b7d2dcb1edfa1a72846eadd62fb9c005))
+* **rules:** apply the 07.12 playbook review ([f9774cd](https://github.com/iwwwanow/architecture/commit/f9774cd72c0aacbdfa0c5bfd1bd9084d5b95c71f))
+* **rules:** close the gaps left by the kanalveschaniya service refactor ([a15ee98](https://github.com/iwwwanow/architecture/commit/a15ee982bd356fc7bf6411eae572d6ea6898e299))
+* **rules:** follow the kanalveschaniya infrastructure migration ([eec899d](https://github.com/iwwwanow/architecture/commit/eec899d45999aaa44b82dc1d7b343ad4447f7326))
+* **rules:** keep the bnd-01 sub-area ban on review ([ad9925e](https://github.com/iwwwanow/architecture/commit/ad9925e57650ac6797f7ac08359db3846b71f609))
+* **rules:** name the localization loader t.localization.ts ([a0b8592](https://github.com/iwwwanow/architecture/commit/a0b8592e533f2846705a89ec763c4e8ed7c5e422))
+* **rules:** point the rel-08 etalon at the handlers directory ([11f0fd9](https://github.com/iwwwanow/architecture/commit/11f0fd992e57c9a597368e415152330b4e57f26b))
+
+
+### Features
+
+* **rules:** add the transport scope for a client connection lifecycle ([4d7f965](https://github.com/iwwwanow/architecture/commit/4d7f965d4c10224ec22018edcffe9ecf4be0e0fe))
+* **rules:** cover service scopes and the logging module ([a678905](https://github.com/iwwwanow/architecture/commit/a678905ad8569183657a6d86b2d04dd0b499e3bb))
+* **rules:** unify localization in presentation and pin main.ts to entrypoints ([edbaea0](https://github.com/iwwwanow/architecture/commit/edbaea0dee5b67a016d5ac216207891ea7354073))
+
 # [1.1.0](https://github.com/iwwwanow/architecture/compare/v1.0.0...v1.1.0) (2026-12-06)
 
 
