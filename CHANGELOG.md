@@ -1,3 +1,17 @@
+# [1.4.0](https://github.com/iwwwanow/architecture/compare/v1.3.1...v1.4.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* **rules:** align txt-02 with the message contract in service ([1c53f44](https://github.com/iwwwanow/architecture/commit/1c53f4426d1fbffb09461e82b59492b2ba45726a))
+* **rules:** restrict nam-01 to web and service, name tests by boundary ([7b27bbe](https://github.com/iwwwanow/architecture/commit/7b27bbef3b874534a73a5b984eff9384fb5db67a))
+
+
+### Features
+
+* **eslint-config:** split infrastructure into sub-area boundaries ([88fee4d](https://github.com/iwwwanow/architecture/commit/88fee4ddf941a3a17bbabf2ae3dd3ca30a417764))
+* **rules:** add the user error code registry (txt-02) ([2c44887](https://github.com/iwwwanow/architecture/commit/2c4488742d72897845e856de30d3770b86085ab5))
+
 ## [1.3.1](https://github.com/iwwwanow/architecture/compare/v1.3.0...v1.3.1) (2026-12-07)
 
 
