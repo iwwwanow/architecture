@@ -28,7 +28,7 @@
 | arch-sta-03 | UI получает состояние односторонними пропсами | draft | web | [state.md](state.md) |
 | arch-sta-04 | Жест фиксируется на завершении | draft | web | [state.md](state.md) |
 | arch-sta-05 | Переживает перезапуск — только через persist-репозиторий | draft | all | [state.md](state.md) |
-| arch-nam-01 | `kebab-case.scope.ext` | draft | all | [naming.md](naming.md) |
+| arch-nam-01 | `kebab-case.scope.ext` | draft | web, service | [naming.md](naming.md) |
 | arch-nam-02 | Тесты | draft | all | [naming.md](naming.md) |
 | arch-nam-03 | Баррель на директорию | draft | all | [naming.md](naming.md) |
 | arch-nam-04 | Импорты между слоями — через баррели | draft | all | [naming.md](naming.md) |
@@ -43,6 +43,7 @@
 | arch-rel-08 | Health отражает живость | draft | service | [reliability.md](reliability.md) |
 | arch-rel-09 | Ошибки UI — в один канал | proposed | web | [reliability.md](reliability.md) |
 | arch-txt-01 | Тексты в файле на локаль | draft | web, service | [texts.md](texts.md) |
+| arch-txt-02 | Пользовательская ошибка — код и параметры | proposed | web, service | [texts.md](texts.md) |
 | arch-db-01 | Схема в infrastructure, SQL только в репозиториях | draft | service | [data.md](data.md) |
 | arch-db-02 | Миграции применяются на старте | draft | service | [data.md](data.md) |
 | arch-doc-01 | Код — источник истины | draft | all | [docs.md](docs.md) |

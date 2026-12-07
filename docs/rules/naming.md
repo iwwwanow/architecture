@@ -3,8 +3,8 @@
 ## arch-nam-01 — `kebab-case.scope.ext`
 
 **Status:** draft
-**Applies to:** all
-**Enforced by:** eslint-plugin-check-file (web); review (service, lib)
+**Applies to:** web, service
+**Enforced by:** eslint-plugin-check-file (web); review (service)
 **Since:** 1.0.0
 
 Имя файла — `kebab-case.scope.ext`, где скоуп говорит, что это за файл. Список скоупов закрытый:
@@ -32,10 +32,11 @@
 
 Почему — скоуп и дерево проверяют друг друга: файл знает свою роль, директория — свой набор ролей.
 Эталон — `iwwwanow_architecture/packages/eslint-config/src/naming.js` (`SCOPES`, `SCOPE_DIRS`);
-покрывает web, service-скоупы пока держатся на ревью.
+покрывает web, service-скоупы пока держатся на ревью. Закрытый список скоупов — свойство профиля
+`web` и `service`; lib живёт по роли файла, без скоупа (`docs/profiles/lib.md`).
 
-Исключения — `index.ts` в любой директории; `main.ts` — в `entrypoints/` (web и service); в lib это
-публичный баррель; `config.ts` и `config.test.ts` — в корне `src` (web и service);
+Исключения — `index.ts` в любой директории; `main.ts` — в `entrypoints/` (web и service);
+`config.ts` и `config.test.ts` — в корне `src` (web и service);
 `root.module.ts` — в `composition/`; файлы `domain/` называются по понятию без скоупа
 (`queue.ts`, `block-reason.ts`, `resource.ts`) — слой уже задан директорией, скоуп повторял бы имя
 модели. Загрузчик `t.localization.ts` проверяет линтер, файл локали `<lang>.localization.json` —
@@ -48,17 +49,22 @@
 **Enforced by:** review
 **Since:** 1.0.0
 
-Unit-тест лежит рядом с кодом: `<name>.test.ts`. Интеграционный тест границы (реальный сервер, БД,
-файлы) — в `tests/` проекта. Имя теста повторяет имя проверяемого файла. У юс-кейса — один файл
-теста рядом: `<name>.use-case.test.ts`; общий сценарий проверяется через фейки портов (`tst-04`), а
-не через реальный адаптер.
+Unit-тест лежит рядом с кодом: `<name>.test.ts` — имя повторяет имя проверяемого файла. У юс-кейса —
+один файл теста рядом: `<name>.use-case.test.ts`; общий сценарий проверяется через фейки портов
+(`tst-04`), а не через реальный адаптер.
 
-Почему — при чтении кода видно, что он покрыт; интеграционный шум не смешивается с unit.
+Интеграционный тест границы (реальный сервер, БД, файлы) — в `tests/` проекта, и имя там называет
+проверяемое, а не файл: `<граница|тема>.test.ts` (`server.test.ts`, `degas.test.ts`). Тест проверяет
+границу или тему — повторять имя модуля нечего: у границы нет одного файла.
+
+Почему — при чтении кода видно, что он покрыт; интеграционный шум не смешивается с unit, а имя
+интеграционного теста говорит, какую границу он держит.
+
 Эталоны — `xtc-toaster/packages/web/src/application/use-cases/*/*.test.ts`,
 `xtc-toaster/packages/server/tests/server.test.ts`.
 
-Исключения — общий код интеграционных тестов живёт в `tests/harness.ts` и только там; второй общий
-файл — повод перенести его в `application/shared` или `infrastructure/shared`.
+Исключения — общий код интеграционных тестов — `tests/harness.ts` или `<name>.helper.ts` в `tests/`;
+другой общий файл — повод перенести его в `application/shared` или `infrastructure/shared`.
 
 ## arch-nam-03 — Баррель на директорию
 
