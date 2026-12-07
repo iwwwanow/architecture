@@ -7,8 +7,8 @@
 **Enforced by:** тест локализации
 **Since:** 1.0.0
 
-Пользовательские тексты и единственный загрузчик `t(key, params)` живут только в
-`presentation/localization/`: один `<lang>.localization.json` на локаль. `application` текстов не
+Пользовательские тексты и единственный загрузчик `t.localization.ts` (`t(key, params)`) живут только
+в `presentation/localization/`: один `<lang>.localization.json` на локаль. `application` текстов не
 хранит — он описывает сообщение контрактом `{ key, params }` (тип `TextKey` — там же, в контракте
 порта), а строку рендерит `presentation`. `infrastructure` получает рендерер через `composition` и
 вызывает его при отправке: импортировать `presentation` адаптеру нельзя. Ключи типизированы;
@@ -17,9 +17,9 @@
 
 Почему — тексты меняются чаще логики; разбросанные строки нельзя проверить и перевести, а файл на
 локаль делает расхождение перевода видимым на сборке. Эталон —
-`xtc-toaster/packages/web/src/presentation/localization/` (`en.localization.json`, `t()`,
-`localization.util.test.ts`). Service-проект переносит каталог из `application/localization/` в
-`presentation/localization/` — долг, `docs/planning.md`.
+`xtc-toaster/packages/web/src/presentation/localization/` (`en.localization.json`); загрузчик
+переименовывается в `t.localization.ts` — долг, `docs/planning.md`. Service-проект переносит каталог
+из `application/localization/` в `presentation/localization/` — тоже долг.
 
 Исключения — пользовательская ошибка приходит из `application` кодом/дескриптором, а текст рендерит
 `presentation`; технические сообщения логов не локализуются; дев-страницы (`?menu`) — вне.

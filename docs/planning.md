@@ -46,8 +46,9 @@
 - [x] `/healthz` — liveness event loop; проверка зависимости только с реакцией на сигнал (`rel-08`).
 - [x] `Enforced by` у `bnd`/`nam`/`uc`: линтер указан для web, для service/lib — `review`, пока нет
       конфига.
-- [ ] Унифицировать имя загрузчика локали: `localization.util.ts` (web) против `t.localization.ts`
-      (service); после переименования в `xtc-toaster` обновить эталон `txt-01`.
+- [x] Загрузчик локали — `t.localization.ts` (`txt-01`, `nam-01`).
+- [ ] `xtc-toaster`: переименовать `localization.util.ts` → `t.localization.ts`, обновить импорты и
+      тест; после этого обновить эталон `txt-01`.
 - [x] Свести дубли: `nam-02`/`uc-03`, `bnd-04`/`nam-03`/`nam-04`, `uc-05`/`sta-05`,
       `doc-03`/`doc-04`; `uc-03` и `doc-03` — `deprecated`, ID не переиспользованы.
 - [ ] `bnd-05`/`bnd-08` (`main.ts`: сборка vs вход) — обсуждение, не трогали.

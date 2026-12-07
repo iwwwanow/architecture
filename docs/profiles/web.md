@@ -9,7 +9,7 @@ src/
 ├── application/            # юс-кейсы, порты, репозитории (интерфейсы), entities,
 │                           # mappers/ и shared/ — без I/O
 ├── infrastructure/         # адаптеры портов, реализации репозиториев
-├── presentation/           # view model, компоненты, хуки, стили
+├── presentation/           # view model, компоненты, хуки, локализация, стили
 ├── composition/            # сборка: один модуль на слой + root.module.ts, index.ts — баррель
 │   ├── infrastructure.module.ts
 │   ├── application.module.ts

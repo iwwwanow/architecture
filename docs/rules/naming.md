@@ -37,8 +37,8 @@
 публичный баррель; `config.ts` и `config.test.ts` — в корне `src` (web и service);
 `root.module.ts` — в `composition/`; файлы `domain/` называются по понятию без скоупа
 (`queue.ts`, `block-reason.ts`, `resource.ts`) — слой уже задан директорией, скоуп повторял бы имя
-модели. Файл локали `<lang>.localization.json` в `localization/` проверяет тест локализации
-(`txt-01`), а не линтер.
+модели. Загрузчик `t.localization.ts` проверяет линтер, файл локали `<lang>.localization.json` —
+тест локализации (`txt-01`).
 
 ## arch-nam-02 — Тесты
 
