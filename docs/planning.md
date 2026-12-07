@@ -11,10 +11,13 @@
 
 ## Дальше
 
-- [ ] Привести правила в порядок по ревью 06.12: сначала проверки в `scripts/`, затем
-      формулировки и профили — `docs/backlog/2026-12-06_playbook-review-decisions.md`.
-- [ ] Отрефакторить `packages/server` у `xtc-toaster` под профиль `service` — первая проверка на
-      другой природе кода; каждое трение — правка правила.
+- [x] Привести правила в порядок по ревью 06.12: сначала проверки в `scripts/`, затем
+      формулировки и профили — `docs/backlog/2026-12-06_playbook-review-decisions.md`; выпущено
+      `1.1.0`–`1.3.1`, остаток — план 07.12.
+- [ ] `packages/server` у `xtc-toaster` под профиль `service`: линтер подключён (`1.3.1`),
+      баррели и суб-области есть; остаток — реестр кодов ошибок, хранилище и юс-кейсы,
+      `composition/`, `entrypoints/main.ts` — `docs/plans/2026-12-07_playbook-v1.4-and-service.md`
+      (фазы 5–6).
 - [x] Привести `kanalveschaniya` к профилю `service`: слои, имена, локализация, логгер, store —
       ветка `refactor/architecture-audit`; правила обновлены под её решения (см. «Решения 06.12»).
 - [x] `kanalveschaniya`: перенести `src/presentation/` → `src/infrastructure/presentation/`,
@@ -25,14 +28,18 @@
 - [ ] `kanalveschaniya`: перевести тесты юс-кейсов на фейки (`nam-02`, `tst-04`), добавить
       таймауты (`rel-05`).
 - [ ] `xtc-toaster/packages/lib`: привести к дереву профиля (`src/`) или зафиксировать корневое
-      дерево; сейчас `main.ts` и слои лежат в корне пакета.
-- [ ] Прогнать `architecture-audit` на `xtc-toaster` и `kanalveschaniya`, решения по найденному
-      зафиксировать.
+      дерево; сейчас `main.ts` и слои лежат в корне пакета. Заморожен до отдельного решения;
+      сейчас в нём только удаление `application/`.
+- [x] Прогнать `architecture-audit` на `xtc-toaster` (06.12 и 07.12) и `kanalveschaniya`;
+      решения — `xtc-toaster/docs/backlog/2026-12-0{6,7}_architecture-audit.md` и план 07.12.
+- [ ] Выполнить план 07.12: плейбук `1.4.0` и сервер под профиль `service` —
+      `docs/plans/2026-12-07_playbook-v1.4-and-service.md`.
 - [x] `@iwwwanow/eslint-config` — пакет в `packages/eslint-config` (профиль `web`), опубликован
-      `1.1.0` в GitHub Packages; `xtc-toaster/packages/web` переведён на него.
-- [ ] Подключить `@iwwwanow/eslint-config` в `kanalveschaniya` (профиль `service`): экспорт
-      `service` из пакета (скоупы `nam-01` уже расширены), затем конфиг и `lint`-гейт в CI бота.
-      До этого `bnd`/`nam` там держатся на ревью.
+      `1.1.0` в GitHub Packages; `xtc-toaster/packages/web` переведён на него (`1.3.1`).
+- [x] `@iwwwanow/eslint-config`: `service`-профиль выпущен `1.3.0`, подключён в
+      `xtc-toaster/packages/server` (`1.3.1`).
+- [ ] Подключить `@iwwwanow/eslint-config` в `kanalveschaniya` (профиль `service`): конфиг и
+      `lint`-гейт в CI бота — после суб-областей `infrastructure` (план 07.12, фаза 6).
 - [x] Указатель на плейбук и граница «только личные проекты» в `private/.agents/AGENTS.md`
       (раздел «Architecture playbook», 05.12).
 
@@ -59,11 +66,11 @@
       сборка.
 - [x] Свести дубли: `nam-02`/`uc-03`, `bnd-04`/`nam-03`/`nam-04`, `uc-05`/`sta-05`,
       `doc-03`/`doc-04`; `uc-03` и `doc-03` — `deprecated`, ID не переиспользованы.
-- [ ] `xtc-toaster`: перенести `presentation` и `localization` под `infrastructure/`, переименовать
-      `localization.util.ts` → `t.localization.ts`, обновить импорты и тесты.
-- [ ] `@iwwwanow/eslint-config`: исходник уже на `infrastructure/presentation` и
-      `infrastructure/localization`; выпустить мажорный релиз и подключить `service`-профиль в
-      `kanalveschaniya` вместе с `lint`-гейтом.
+- [x] `xtc-toaster`: перенести `presentation` и `localization` под `infrastructure/`, переименовать
+      `localization.util.ts` → `t.localization.ts`, обновить импорты и тесты — `9e7bb09`; пути
+      эталонов в правилах обновлены (`4e32817`, `1.3.1`).
+- [x] `@iwwwanow/eslint-config`: исходник на `infrastructure/presentation` и
+      `infrastructure/localization`; `service`-профиль выпущен (`1.3.0`).
 
 ## Открытые вопросы
 
