@@ -99,8 +99,7 @@ Telegram или БД. Решение принято 05.12.2026. Порт, объ
 помощник нужен только одному адаптеру, он остаётся приватным файлом адаптера.
 
 Почему — иначе порт и адаптер перестают быть парой, а замена одной реализации тянет чужую.
-Эталон — `kanalveschaniya/src/infrastructure/adapters/shared/telegram-send-media.helper.ts` (текущее
-место; целевое — `infrastructure/shared/telegram-send-media.helper.ts`).
+Эталон — `kanalveschaniya/src/infrastructure/shared/telegram-send-media.helper.ts`.
 
 Исключения — нет.
 

@@ -17,12 +17,13 @@
       другой природе кода; каждое трение — правка правила.
 - [x] Привести `kanalveschaniya` к профилю `service`: слои, имена, локализация, логгер, store —
       ветка `refactor/architecture-audit`; правила обновлены под её решения (см. «Решения 06.12»).
-- [ ] `kanalveschaniya`: записать отступление `tst-01` (линтера нет) с датой и условием снятия,
-      перевести тесты юс-кейсов на фейки (`nam-02`, `tst-04`), добавить таймауты (`rel-05`);
-      перенести `src/presentation/` → `src/infrastructure/presentation/`,
+- [x] `kanalveschaniya`: перенести `src/presentation/` → `src/infrastructure/presentation/`,
       `src/application/localization/` → `src/infrastructure/localization/`,
       `src/infrastructure/adapters/shared/` → `src/infrastructure/shared/`, `src/main.ts` →
-      `src/entrypoints/main.ts`; notifier — на `{ key, params }`, `t` из `infrastructure/localization`.
+      `src/entrypoints/main.ts`; notifier — на `{ key, params }`; отступление `tst-01` записано в
+      `AGENTS.md`.
+- [ ] `kanalveschaniya`: перевести тесты юс-кейсов на фейки (`nam-02`, `tst-04`), добавить
+      таймауты (`rel-05`).
 - [ ] `xtc-toaster/packages/lib`: привести к дереву профиля (`src/`) или зафиксировать корневое
       дерево; сейчас `main.ts` и слои лежат в корне пакета.
 - [ ] Прогнать `architecture-audit` на `xtc-toaster` и `kanalveschaniya`, решения по найденному
@@ -58,11 +59,11 @@
       сборка.
 - [x] Свести дубли: `nam-02`/`uc-03`, `bnd-04`/`nam-03`/`nam-04`, `uc-05`/`sta-05`,
       `doc-03`/`doc-04`; `uc-03` и `doc-03` — `deprecated`, ID не переиспользованы.
-- [ ] `xtc-toaster` и `kanalveschaniya`: перенести `presentation` и `localization` под
-      `infrastructure/`, переименовать `localization.util.ts` → `t.localization.ts`, обновить импорты
-      и тесты.
-- [ ] `@iwwwanow/eslint-config`: перевести скоупы на `infrastructure/presentation` и
-      `infrastructure/localization`, выпустить мажорный релиз после переезда проектов.
+- [ ] `xtc-toaster`: перенести `presentation` и `localization` под `infrastructure/`, переименовать
+      `localization.util.ts` → `t.localization.ts`, обновить импорты и тесты.
+- [ ] `@iwwwanow/eslint-config`: исходник уже на `infrastructure/presentation` и
+      `infrastructure/localization`; выпустить мажорный релиз и подключить `service`-профиль в
+      `kanalveschaniya` вместе с `lint`-гейтом.
 
 ## Открытые вопросы
 

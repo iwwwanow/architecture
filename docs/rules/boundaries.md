@@ -127,9 +127,9 @@ UI нет `presentation`.
 технология в двух ролях: смешение прячет направление вызова, и границу нельзя проверить ни глазом, ни
 линтером. Если компонент вызывает юс-кейс, он входящий по определению — даже если говорит по Telegram
 API. Компонент, который одновременно реализует порт и вызывает юс-кейсы, делится на два: адаптер и
-драйвер. Эталон — `kanalveschaniya/src/presentation/transport/telegram.transport.ts` (текущее место;
-целевое — `infrastructure/presentation/transport/`) против
-`src/infrastructure/adapters/telegram-channel-cache.adapter.ts` (исходящий): оба Telegram, разные роли.
+драйвер. Эталон — `kanalveschaniya/src/infrastructure/presentation/transport/telegram.transport.ts`
+против `src/infrastructure/adapters/telegram-channel-cache.adapter.ts` (исходящий): оба Telegram,
+разные роли.
 
 Исключения — нет.
 

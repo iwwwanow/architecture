@@ -16,10 +16,10 @@
 кода; набор ключей и плейсхолдеров у всех локалей один.
 
 Почему — тексты меняются чаще логики; разбросанные строки нельзя проверить и перевести, а файл на
-локаль делает расхождение перевода видимым на сборке. Эталон —
-`xtc-toaster/packages/web/src/presentation/localization/` (`en.localization.json`; целевое место —
-`infrastructure/localization/`). Service-проект переносит каталог из `application/localization/` в
-`infrastructure/localization/` — долг, `docs/planning.md`.
+локаль делает расхождение перевода видимым на сборке. Эталоны — для service
+`kanalveschaniya/src/infrastructure/localization/` (`ru.localization.json`, `t.localization.ts`,
+`t.localization.test.ts`); для web — `xtc-toaster/packages/web/src/presentation/localization/`
+(`en.localization.json`; переезд в `infrastructure/localization/` — долг).
 
 Исключения — пользовательская ошибка приходит из `application` кодом/дескриптором, а текст рендерит
 `presentation`; технические сообщения логов не локализуются; дев-страницы (`?menu`) — вне.

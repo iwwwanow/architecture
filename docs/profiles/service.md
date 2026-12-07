@@ -46,6 +46,6 @@ object ради паттерна не заводятся.
 - `/healthz` проверяет живость event loop; проверка зависимости добавляется, только если за сигналом
   следует перезапуск или выход процесса.
 
-Эталон — `xtc-toaster/packages/server` (`infrastructure/presentation/` — целевая раскладка; долг —
-`repository/` вместо `repositories/`, нет `domain/` и `composition/`). `kanalveschaniya/src` — долг:
-`presentation/` и `localization` ещё на верхнем уровне.
+Эталон — `kanalveschaniya/src`: `infrastructure/presentation`, `adapters`, `workers`, `localization`,
+`shared`, `entrypoints/main.ts`. `xtc-toaster/packages/server` — долг: `repository/` вместо
+`repositories/`, нет `domain/` и `composition/`.

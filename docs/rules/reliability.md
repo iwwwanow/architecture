@@ -62,7 +62,7 @@ infrastructure, регистрируются на старте, до перво�
 умолчанию: тот печатает сырое значение.
 
 Почему — зависший процесс ловит health, а необработанный rejection не должен превращаться в
-crash-loop. Эталон — `kanalveschaniya/src/main.ts`.
+crash-loop. Эталон — `kanalveschaniya/src/entrypoints/main.ts`.
 
 Исключения — нет.
 
@@ -115,7 +115,7 @@ enum), `src/application/use-cases/download-job.use-case.ts`,
 
 Почему — без восстановления задача навсегда висит в `processing` и блокирует очередь.
 Эталон — `kanalveschaniya/src/application/use-cases/recover-stuck-jobs.use-case.ts`, вызов в
-`src/main.ts`.
+`src/entrypoints/main.ts`.
 
 Исключения — нет.
 
@@ -150,8 +150,7 @@ enum), `src/application/use-cases/download-job.use-case.ts`,
 Почему — liveness по «процесс запущен» не отличает зависание от работы и требует ручного ребута;
 проверка БД без реакции на `unhealthy` ничего не лечит —
 `kanalveschaniya/docs/backlog/2026-10-15_healthz-no-db-check-docker-no-restart.md`. Эталон —
-`kanalveschaniya/src/presentation/handlers/health.handler.ts` (текущее место; целевое —
-`infrastructure/presentation/handlers/`).
+`kanalveschaniya/src/infrastructure/presentation/handlers/health.handler.ts`.
 
 Исключения — нет.
 
