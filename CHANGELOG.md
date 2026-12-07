@@ -1,3 +1,10 @@
+# [1.3.0](https://github.com/iwwwanow/architecture/compare/v1.2.0...v1.3.0) (2026-12-07)
+
+
+### Features
+
+* **eslint-config:** add the service profile ([05d7557](https://github.com/iwwwanow/architecture/commit/05d75573d8b02f2a0956af0d9d056e8dcbba8c5c))
+
 # [1.2.0](https://github.com/iwwwanow/architecture/compare/v1.1.0...v1.2.0) (2026-12-07)
 
 
