@@ -27,10 +27,10 @@
 
 ## arch-txt-02 — Пользовательское сообщение — ключ и параметры
 
-**Status:** proposed
+**Status:** draft
 **Applies to:** web, service
-**Enforced by:** review
-**Since:** —
+**Enforced by:** review + t.localization.test.ts (web), t.localization.test.ts (service)
+**Since:** 1.4.0
 
 Пользовательское сообщение пересекает границу слоя как `{ key, params? }`: `key` — из типизированного
 реестра «ключ → допустимые плейсхолдеры», `params` — значения для подстановки. Текст рендерит только
@@ -43,3 +43,10 @@
 
 Почему — ключ в контракте делает сообщение переводимым и проверяемым, а сервер перестаёт быть
 единственным источником текста для клиента; одна форма на все профили — один способ проверки.
+
+Эталоны — `xtc-toaster/packages/contract/src/error.ts` (реестр и контракт ws-сообщения) и
+`xtc-toaster/packages/web/src/infrastructure/localization/` (`t`, `errorText`, тест реестра);
+`kanalveschaniya/src/application/shared/notification.util.ts` (`TEXT_PARAMS`, `Notification`) и
+`kanalveschaniya/src/infrastructure/localization/`.
+
+Исключения — нет.
