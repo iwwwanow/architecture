@@ -1,3 +1,10 @@
+# [1.7.0](https://github.com/iwwwanow/architecture/compare/v1.6.1...v1.7.0) (2026-12-07)
+
+
+### Features
+
+* **eslint-config:** ship type declarations for the public API ([0101fd7](https://github.com/iwwwanow/architecture/commit/0101fd7988a0ceaaff1a06daadd93cd37693e184))
+
 ## [1.6.1](https://github.com/iwwwanow/architecture/compare/v1.6.0...v1.6.1) (2026-12-07)
 
 
