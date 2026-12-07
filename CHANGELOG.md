@@ -1,3 +1,10 @@
+## [1.6.1](https://github.com/iwwwanow/architecture/compare/v1.6.0...v1.6.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **process:** one owner commits to master without pull requests ([aad281b](https://github.com/iwwwanow/architecture/commit/aad281be4ee605f8ddf7d52c710493fbe13976dc))
+
 # [1.6.0](https://github.com/iwwwanow/architecture/compare/v1.5.0...v1.6.0) (2026-12-07)
 
 
