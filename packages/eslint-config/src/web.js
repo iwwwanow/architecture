@@ -46,6 +46,17 @@ export function web(options = {}) {
   const internalRegex = options.internalRegex ?? aliases.map(aliasToRegex).join("|");
   const deepImports = ["svelte/*", "**/*.css", ...(options.deepImports ?? [])];
   const scopeDirs = { ...SCOPE_DIRS, ...options.scopeDirs };
+  const namingOverrides = options.namingOverrides ?? {};
+
+  // `check-file` checks every matching pattern, so an override and the global allowlist must not
+  // overlap: each override gets its own config and the global block ignores its directories.
+  const namingBlocks = Object.entries(namingOverrides).map(([pattern, namingPattern]) => ({
+    files: [pattern],
+    plugins: { "check-file": checkFile },
+    rules: {
+      "check-file/filename-naming-convention": ["error", { [pattern]: namingPattern }],
+    },
+  }));
 
   const tsFiles = "src/**/*.ts";
   const svelteFiles = "src/**/*.svelte";
@@ -87,15 +98,22 @@ export function web(options = {}) {
     },
     {
       files: sourceFiles,
+      ignores: Object.keys(namingOverrides),
       plugins: { "check-file": checkFile },
       rules: {
         "check-file/filename-naming-convention": [
           "error",
           {
             "src/**/*": ANY_NAME,
-            ...(options.namingOverrides ?? {}),
           },
         ],
+      },
+    },
+    ...namingBlocks,
+    {
+      files: sourceFiles,
+      plugins: { "check-file": checkFile },
+      rules: {
         "check-file/folder-match-with-fex": ["error", scopeDirs],
       },
     },

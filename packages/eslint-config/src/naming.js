@@ -49,6 +49,9 @@ export const SCOPES = [
 
 export const SCOPED = `${KEBAB}.@(${SCOPES.join("|")})`;
 
+/** `domain/` names files by concept, without a scope: `queue.ts`, `block-reason.test.ts`. */
+export const DOMAIN_NAME = `@(${KEBAB}|${KEBAB}.test|index)`;
+
 // The global pattern is the allowlist: every file is checked, an unknown scope is a violation, not a skip.
 export const ANY_NAME = `@(${SCOPED}|index|main|config|config.test)`;
 

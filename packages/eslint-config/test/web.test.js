@@ -61,8 +61,18 @@ describe("web config", () => {
     });
 
     const names = block(config, "check-file/filename-naming-convention");
-    expect(names.rules["check-file/filename-naming-convention"][1]).toMatchObject({
+    expect(names.rules["check-file/filename-naming-convention"][1]).toEqual({
       "src/**/*": ANY_NAME,
+    });
+    expect(names.ignores).toContain("src/presentation/components/nodes/*");
+
+    const override = config.find(
+      (entry) =>
+        entry.rules?.["check-file/filename-naming-convention"]?.[1]?.[
+          "src/presentation/components/nodes/*"
+        ],
+    );
+    expect(override.rules["check-file/filename-naming-convention"][1]).toEqual({
       "src/presentation/components/nodes/*": "*(index)",
     });
 

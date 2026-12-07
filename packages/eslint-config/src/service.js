@@ -1,0 +1,227 @@
+import path from "node:path";
+import boundaries from "eslint-plugin-boundaries";
+import checkFile from "eslint-plugin-check-file";
+import importX from "eslint-plugin-import-x";
+import ts from "typescript-eslint";
+import { ANY_NAME, DOMAIN_NAME, SCOPE_DIRS } from "./naming.js";
+
+const LAYERS = ["entrypoints", "composition", "application", "domain", "infrastructure"];
+
+/**
+ * @typedef {object} ServiceConfigOptions
+ * @property {string} [root] project root (where `src/` lives); defaults to `process.cwd()`, pass
+ *   `import.meta.dirname` from the project's `eslint.config.js` to make it independent of the cwd.
+ * @property {string} [tsconfig] tsconfig path relative to `root`; defaults to `tsconfig.json`.
+ * @property {string[]} [applicationPackages] workspace contracts `application` may import besides
+ *   `zod` (bnd-03); everything else external is reachable only from the outer layers and tests.
+ * @property {string[]} [aliases] tsconfig path aliases that point inside the project; they are
+ *   treated as internal so `import-x/no-extraneous-dependencies` does not mistake them for packages.
+ * @property {string} [internalRegex] overrides the `import-x/internal-regex` derived from `aliases`.
+ * @property {string[]} [ignores] extra global ignores; defaults to `dist/**`.
+ * @property {Record<string, string>} [scopeDirs] extra `check-file/folder-match-with-fex` entries or
+ *   overrides of the defaults.
+ * @property {Record<string, string>} [namingOverrides] extra `check-file/filename-naming-convention`
+ *   patterns for directories that name files by role beyond the scope. Each override gets its own
+ *   config block; the global allowlist ignores the directory.
+ */
+
+function aliasToRegex(alias) {
+  const prefix = alias.replace(/\*+$/, "").replace(/\/+$/, "");
+  return `^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/`;
+}
+
+/**
+ * Flat ESLint config for the service profile: layer direction, file names and scopes. Directory
+ * barrels and sub-area imports inside `infrastructure` stay on review (bnd-01, nam-04).
+ *
+ * @param {ServiceConfigOptions} [options]
+ * @returns {import("eslint").Linter.Config[]}
+ */
+export function service(options = {}) {
+  const root = path.resolve(options.root ?? process.cwd());
+  const tsconfig = path.resolve(root, options.tsconfig ?? "tsconfig.json");
+  const aliases = options.aliases ?? [];
+  // `zod` is the one external package application may always import (bnd-03); workspace contracts
+  // are project-specific.
+  const applicationPackages = [...new Set(["zod", ...(options.applicationPackages ?? [])])];
+  const internalRegex = options.internalRegex ?? aliases.map(aliasToRegex).join("|");
+  const scopeDirs = { ...SCOPE_DIRS, ...options.scopeDirs };
+  const namingOverrides = { "src/domain/**/*": DOMAIN_NAME, ...options.namingOverrides };
+
+  const sourceFiles = "src/**/*.ts";
+  const testFiles = "src/**/*.test.ts";
+  const entities = LAYERS;
+
+  // `check-file` checks every matching pattern, so an override and the global allowlist must not
+  // overlap: each override gets its own config and the global block ignores its directories.
+  const namingBlocks = Object.entries(namingOverrides).map(([pattern, namingPattern]) => ({
+    files: [pattern],
+    plugins: { "check-file": checkFile },
+    rules: {
+      "check-file/filename-naming-convention": ["error", { [pattern]: namingPattern }],
+    },
+  }));
+
+  const resolver = { typescript: { project: tsconfig } };
+  const boundarySettings = {
+    "boundaries/root-path": root,
+    "boundaries/elements": LAYERS.map((type) => ({ type, pattern: `src/${type}` })),
+    "import/resolver": resolver,
+    "import-x/resolver": resolver,
+  };
+  const importSettings = internalRegex
+    ? { "import-x/resolver": resolver, "import-x/internal-regex": internalRegex }
+    : { "import-x/resolver": resolver };
+
+  return [
+    { ignores: ["dist/**", ...(options.ignores ?? [])] },
+    {
+      files: [sourceFiles],
+      languageOptions: { parser: ts.parser },
+    },
+    {
+      files: [sourceFiles],
+      ignores: Object.keys(namingOverrides),
+      plugins: { "check-file": checkFile },
+      rules: {
+        "check-file/filename-naming-convention": [
+          "error",
+          {
+            "src/**/*": ANY_NAME,
+          },
+        ],
+      },
+    },
+    ...namingBlocks,
+    {
+      files: [sourceFiles],
+      plugins: { "check-file": checkFile },
+      rules: {
+        "check-file/folder-match-with-fex": ["error", scopeDirs],
+      },
+    },
+    {
+      // Dependency direction: entrypoints → composition → layers; infrastructure → application →
+      // domain; application → domain. A cross-layer import goes through the layer's `index.ts`.
+      // Tests are handled after this block: they may cross layers freely, still through barrels.
+      files: [sourceFiles],
+      ignores: [testFiles],
+      plugins: { boundaries },
+      settings: boundarySettings,
+      rules: {
+        "boundaries/dependencies": [
+          "error",
+          {
+            default: "disallow",
+            checkAllOrigins: true,
+            policies: [
+              {
+                from: { element: { type: "entrypoints" } },
+                allow: {
+                  to: [
+                    {
+                      element: {
+                        type: ["composition", "application", "infrastructure"],
+                        fileInternalPath: "index.ts",
+                      },
+                    },
+                  ],
+                },
+              },
+              {
+                from: { element: { type: "composition" } },
+                allow: {
+                  to: [
+                    {
+                      element: {
+                        type: ["application", "domain", "infrastructure"],
+                        fileInternalPath: "index.ts",
+                      },
+                    },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                from: { element: { type: "infrastructure" } },
+                allow: {
+                  to: {
+                    element: {
+                      type: ["application", "domain"],
+                      fileInternalPath: "index.ts",
+                    },
+                  },
+                },
+              },
+              {
+                from: { element: { type: "application" } },
+                allow: {
+                  to: [
+                    { element: { type: "domain", fileInternalPath: "index.ts" } },
+                    { module: { origin: "external", source: applicationPackages } },
+                  ],
+                },
+              },
+              {
+                from: { element: { type: ["entrypoints", "infrastructure"] } },
+                allow: { to: { module: { origin: ["external", "core"] } } },
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      files: [testFiles],
+      plugins: { boundaries },
+      settings: boundarySettings,
+      rules: {
+        "boundaries/dependencies": [
+          "error",
+          {
+            default: "disallow",
+            checkAllOrigins: true,
+            policies: [
+              {
+                from: { element: { type: entities } },
+                allow: {
+                  to: [
+                    { element: { type: LAYERS, fileInternalPath: "index.ts" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
+      // A layer may import only the packages its own package.json declares. The rule picks the
+      // nearest package.json, so the per-layer split needs no extra options. Layer aliases are
+      // internal, not npm packages: their direction is `boundaries/dependencies`' business.
+      // devDependencies are test-only: source may not import them.
+      files: [sourceFiles],
+      ignores: [testFiles],
+      plugins: { "import-x": importX },
+      settings: importSettings,
+      rules: {
+        "import-x/no-extraneous-dependencies": [
+          "error",
+          { devDependencies: false, includeInternal: false, includeTypes: true },
+        ],
+      },
+    },
+    {
+      files: [testFiles],
+      plugins: { "import-x": importX },
+      settings: importSettings,
+      rules: {
+        "import-x/no-extraneous-dependencies": [
+          "error",
+          { includeInternal: false, includeTypes: true },
+        ],
+      },
+    },
+  ];
+}
