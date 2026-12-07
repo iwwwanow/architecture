@@ -37,6 +37,12 @@ jobs:
       - name: Types
         run: bun run types
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eslint-config-types
+          path: packages/eslint-config/types
+          if-no-files-found: error
+
   release:
     name: Semantic Release
     runs-on: ubuntu-latest
@@ -50,16 +56,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: oven-sh/setup-bun@v2
+      # npm 11 crashes on a bun-shaped node_modules, so the release job installs nothing:
+      # the declarations come from the check job and land where `files` picks them up
+      - uses: actions/download-artifact@v4
         with:
-          bun-version: latest
-
-      - name: Install
-        run: bun install --frozen-lockfile
-
-      # published tarball carries `types/`, built from the JSDoc by `prepack`
-      - name: Types
-        run: bun run types
+          name: eslint-config-types
+          path: packages/eslint-config/types
 
       - uses: actions/setup-node@v7
         with:
