@@ -36,6 +36,115 @@ describe("web config", () => {
     expect(imports.rules["import-x/no-internal-modules"][1].allow).toContain("web/*");
   });
 
+  test("splits infrastructure into exclusive sub-area elements", () => {
+    const elements = block(web(), "boundaries/dependencies").settings["boundaries/elements"];
+    const areas = ["presentation", "adapters", "workers", "repositories", "localization", "shared"];
+
+    for (const area of areas) {
+      expect(elements).toContainEqual({
+        type: area,
+        pattern: `src/infrastructure/${area}`,
+        exclusive: true,
+      });
+    }
+
+    // A later descriptor would leave both types on the file, with `infrastructure` as the main one.
+    const general = elements.findIndex((element) => element.pattern === "src/infrastructure");
+    for (const area of areas) {
+      const index = elements.findIndex((element) => element.pattern === `src/infrastructure/${area}`);
+      expect(index).toBeLessThan(general);
+    }
+  });
+
+  test("gives each infrastructure sub-area its own direction", () => {
+    const policies = block(web(), "boundaries/dependencies").rules["boundaries/dependencies"][1]
+      .policies;
+    const targets = (type) => {
+      const to = policies.find((item) => item.from?.element?.type === type).allow.to;
+      return (Array.isArray(to) ? to : [to])
+        .filter((item) => item.element)
+        .map((item) => item.element.type);
+    };
+    const external = (type) => {
+      const to = policies.find((item) => item.from?.element?.type === type).allow.to;
+      return (Array.isArray(to) ? to : [to]).some((item) =>
+        item.module?.origin?.includes("external"),
+      );
+    };
+
+    expect(targets("presentation")).toEqual(["application", "localization", "shared"]);
+    expect(targets("adapters")).toEqual(["application", "shared"]);
+    expect(targets("workers")).toEqual(["application", "repositories", "shared"]);
+    expect(targets("repositories")).toEqual(["application", "shared"]);
+    expect(targets("localization")).toEqual([]);
+    expect(targets("shared")).toEqual(["application"]);
+
+    // The siblings of an infrastructure sub-area are boundaries, not plumbing.
+    expect(targets("presentation")).not.toContain("adapters");
+    expect(targets("adapters")).not.toContain("presentation");
+    expect(targets("localization")).not.toContain("shared");
+
+    for (const area of [
+      "presentation",
+      "adapters",
+      "workers",
+      "repositories",
+      "localization",
+      "shared",
+    ]) {
+      expect(external(area)).toBe(true);
+    }
+  });
+
+  test("lets composition and entrypoints reach the sub-area barrels", () => {
+    const policies = block(web(), "boundaries/dependencies").rules["boundaries/dependencies"][1]
+      .policies;
+    const allowedTypes = (type) => {
+      const to = policies.find((item) => item.from?.element?.type === type).allow.to;
+      return (Array.isArray(to) ? to : [to]).flatMap((item) =>
+        Array.isArray(item.element?.type) ? item.element.type : [item.element?.type],
+      );
+    };
+
+    for (const type of ["composition", "entrypoints"]) {
+      expect(allowedTypes(type)).toEqual(
+        expect.arrayContaining([
+          "presentation",
+          "adapters",
+          "workers",
+          "repositories",
+          "localization",
+          "shared",
+        ]),
+      );
+    }
+  });
+
+  test("keeps the infrastructure barrel and the tests open to every sub-area", () => {
+    const config = web();
+    const policies = block(config, "boundaries/dependencies").rules["boundaries/dependencies"][1]
+      .policies;
+    const barrel = policies.find((item) => item.from?.element?.type === "infrastructure");
+    expect(barrel.allow.to).toContainEqual({
+      element: {
+        type: ["presentation", "adapters", "workers", "repositories", "localization", "shared"],
+        fileInternalPath: "index.ts",
+      },
+    });
+
+    const tests = config.filter((entry) => entry.rules?.["boundaries/dependencies"]).at(-1);
+    expect(tests.rules["boundaries/dependencies"][1].policies[0].from.element.type).toEqual(
+      expect.arrayContaining([
+        "presentation",
+        "adapters",
+        "workers",
+        "repositories",
+        "localization",
+        "shared",
+      ]),
+    );
+  });
+
   test("carries no project names of its own", () => {
     const plain = { rules: [], settings: [], ignores: [] };
     for (const entry of web()) {

@@ -54,7 +54,15 @@ UI нет `presentation`.
 `node:*` / `Bun.*`. В `application` допустимы только `zod` и контракты workspace; новый пакет —
 правка этого списка.
 
-Почему — сценарии должны запускаться в тесте без БД, сети и браузера.
+Платформенные API — те же фреймворки, даже когда это глобал рантайма: `crypto`, `Date` и таймеры,
+`performance`, `fetch`, `localStorage`, `window`. Нужен идентификатор или текущее время — в
+`application` порт (`id.port.ts`, `clock.port.ts`), реализация — в `infrastructure`, выбор — в
+`composition`. Параметр с дефолтом из платформы (`id = crypto.randomUUID()`) — не инъекция: сценарий
+по-прежнему знает платформу, а тест идёт с настоящим источником; порт передаётся явно.
+
+Почему — сценарии должны запускаться в тесте без БД, сети и браузера; глобал платформы в
+`application` тащит туда среду, которую тест не выбирает.
+
 Эталон — `xtc-toaster/packages/web/src/application/package.json` (только `@xtc-toaster/contract`).
 
 Исключения — нет.
@@ -165,9 +173,11 @@ playhead, жест мышью) — `infrastructure/presentation`. Фильтра
 service); других мест нет. Здесь читается конфиг, вызывается `composeApp(config)` и начинается
 lifecycle.
 
-В `entrypoints/` — только файлы входа (`main.ts`, отладочный вход): конфиг, `composeApp`, сигналы,
-exit code. Логики, выбора реализаций и общих помощников здесь нет — они уходят в `composition/` или
-`application`. Импортировать можно `composition`, баррели `infrastructure` и `application`, `config`
+В `entrypoints/` — только файлы входа (`main.ts`, отладочный вход) и вызовы: конфиг,
+`composeApp(config)`, `applyDebug`, сигналы, exit code. Логики, выбора реализаций и общих помощников
+здесь нет: она уходит в слой по ответственности — сборка и отладочный сценарий в `composition/`
+(`debug.module.ts`), правило домена в `application`, показ в `infrastructure/presentation`.
+Импортировать можно `composition`, баррели `infrastructure` и `application`, `config`
 и платформенные API; глубокие пути и конкретные адаптеры — нельзя. `entrypoints` не импортирует
 никто.
 

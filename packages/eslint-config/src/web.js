@@ -9,6 +9,21 @@ import { ANY_NAME, SCOPE_DIRS } from "./naming.js";
 const LAYERS = ["entrypoints", "composition", "presentation", "infrastructure", "application"];
 
 /**
+ * Infrastructure sub-areas are boundaries of their own: a sibling import (`presentation` → `adapters`)
+ * is a boundary violation, and each area has its own allowed direction. `exclusive` matters — without
+ * it a file keeps both its sub-area and `infrastructure` as types, and the main type stays
+ * `infrastructure`. Sub-areas are listed before the general layer accordingly.
+ */
+const INFRASTRUCTURE_SUB_AREAS = [
+  "presentation",
+  "adapters",
+  "workers",
+  "repositories",
+  "localization",
+  "shared",
+];
+
+/**
  * @typedef {object} WebConfigOptions
  * @property {string} [root] project root (where `src/` lives); defaults to `process.cwd()`, pass
  *   `import.meta.dirname` from the project's `eslint.config.js` to make it independent of the cwd.
@@ -66,7 +81,14 @@ export function web(options = {}) {
   const resolver = { typescript: { project: tsconfig } };
   const boundarySettings = {
     "boundaries/root-path": root,
-    "boundaries/elements": LAYERS.map((type) => ({ type, pattern: `src/${type}` })),
+    "boundaries/elements": [
+      ...INFRASTRUCTURE_SUB_AREAS.map((area) => ({
+        type: area,
+        pattern: `src/infrastructure/${area}`,
+        exclusive: true,
+      })),
+      ...LAYERS.map((type) => ({ type, pattern: `src/${type}` })),
+    ],
     "import/resolver": resolver,
     "import-x/resolver": resolver,
   };
@@ -138,7 +160,12 @@ export function web(options = {}) {
                 allow: {
                   to: {
                     element: {
-                      type: ["composition", "presentation", "infrastructure", "application"],
+                      type: [
+                        "composition",
+                        ...INFRASTRUCTURE_SUB_AREAS,
+                        "infrastructure",
+                        "application",
+                      ],
                       fileInternalPath: "index.ts",
                     },
                   },
@@ -150,7 +177,7 @@ export function web(options = {}) {
                   to: [
                     {
                       element: {
-                        type: ["presentation", "infrastructure", "application"],
+                        type: [...INFRASTRUCTURE_SUB_AREAS, "infrastructure", "application"],
                         fileInternalPath: "index.ts",
                       },
                     },
@@ -160,11 +187,70 @@ export function web(options = {}) {
               },
               {
                 from: { element: { type: "presentation" } },
-                allow: { to: { element: { type: "application", fileInternalPath: "index.ts" } } },
+                allow: {
+                  to: [
+                    { element: { type: "application", fileInternalPath: "index.ts" } },
+                    { element: { type: "localization", fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                from: { element: { type: "adapters" } },
+                allow: {
+                  to: [
+                    { element: { type: "application", fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                from: { element: { type: "workers" } },
+                allow: {
+                  to: [
+                    { element: { type: "application", fileInternalPath: "index.ts" } },
+                    { element: { type: "repositories", fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                from: { element: { type: "repositories" } },
+                allow: {
+                  to: [
+                    { element: { type: "application", fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                from: { element: { type: "localization" } },
+                allow: { to: { module: { origin: ["external", "core"] } } },
+              },
+              {
+                from: { element: { type: "shared" } },
+                allow: {
+                  to: [
+                    { element: { type: "application", fileInternalPath: "index.ts" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
               },
               {
                 from: { element: { type: "infrastructure" } },
-                allow: { to: { element: { type: "application", fileInternalPath: "index.ts" } } },
+                allow: {
+                  to: [
+                    { element: { type: "application", fileInternalPath: "index.ts" } },
+                    // The layer barrel re-exports its sub-areas; the parts themselves stay separated.
+                    {
+                      element: { type: INFRASTRUCTURE_SUB_AREAS, fileInternalPath: "index.ts" },
+                    },
+                  ],
+                },
               },
               ...applicationPolicy,
               {
@@ -190,10 +276,15 @@ export function web(options = {}) {
             checkAllOrigins: true,
             policies: [
               {
-                from: { element: { type: LAYERS } },
+                from: { element: { type: [...LAYERS, ...INFRASTRUCTURE_SUB_AREAS] } },
                 allow: {
                   to: [
-                    { element: { type: LAYERS, fileInternalPath: "index.ts" } },
+                    {
+                      element: {
+                        type: [...LAYERS, ...INFRASTRUCTURE_SUB_AREAS],
+                        fileInternalPath: "index.ts",
+                      },
+                    },
                     { module: { origin: ["external", "core"] } },
                   ],
                 },
