@@ -42,5 +42,5 @@ src/
 - Клавиатура и встроенные горячие клавиши фреймворка не конфликтуют: поведение фреймворка
   отключается явно.
 
-Эталон — `xtc-toaster`, `packages/web/src` (ветка `refactor/architecture`); переезд `presentation` и
-`localization` под `infrastructure` — долг.
+Эталон — `xtc-toaster`, `packages/web/src` (ветка `feat/eslint-config`); `presentation` и
+`localization` — под `infrastructure`.

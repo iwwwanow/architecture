@@ -72,7 +72,7 @@ Unit-тест лежит рядом с кодом: `<name>.test.ts`. Интег�
 default-экспортов не работает.
 
 Почему — у директории одна дверь; иначе импорты зависят от её внутренней раскладки.
-Эталон — `xtc-toaster/packages/web/src/presentation/components/index.ts`.
+Эталон — `xtc-toaster/packages/web/src/infrastructure/presentation/components/index.ts`.
 
 Исключения — нет.
 
@@ -105,7 +105,7 @@ default-экспортов не работает.
 механически.
 
 Почему — большой файл скрывает несколько ролей и обрастает исключениями; деление по строкам создаёт
-связность без границы. Эталон — `xtc-toaster/packages/web/src/presentation/state/`: стор на роль
+связность без границы. Эталон — `xtc-toaster/packages/web/src/infrastructure/presentation/state/`: стор на роль
 (`flow`, `history`, `render`, `export`) вместо одного `editor.store.svelte.ts` (был 1095 строк).
 
 Исключения — нет.

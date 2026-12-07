@@ -18,8 +18,8 @@
 Почему — тексты меняются чаще логики; разбросанные строки нельзя проверить и перевести, а файл на
 локаль делает расхождение перевода видимым на сборке. Эталоны — для service
 `kanalveschaniya/src/infrastructure/localization/` (`ru.localization.json`, `t.localization.ts`,
-`t.localization.test.ts`); для web — `xtc-toaster/packages/web/src/presentation/localization/`
-(`en.localization.json`; переезд в `infrastructure/localization/` — долг).
+`t.localization.test.ts`); для web — `xtc-toaster/packages/web/src/infrastructure/localization/`
+(`en.localization.json`, `t.localization.ts`).
 
 Исключения — пользовательская ошибка приходит из `application` контрактом `{ key, params }` (как в
 основном тексте), а текст рендерит `presentation`; технические сообщения логов не локализуются;

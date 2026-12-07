@@ -11,7 +11,7 @@
 вычисляются, а не хранятся и не синхронизируются вручную.
 
 Почему — две копии расходятся при первом же пропущенном обновлении, и какая из них «правильная»
-определяется только отладкой. Эталон — `xtc-toaster/packages/web/src/presentation/state/flow-view.util.ts`
+определяется только отладкой. Эталон — `xtc-toaster/packages/web/src/infrastructure/presentation/state/flow-view.util.ts`
 (модель и выделение выводятся из одного `flow`).
 
 Исключения — кэш допустим, если названы владелец, срок жизни и триггер инвалидации; отсутствует
@@ -47,7 +47,7 @@
 `onconnect`) и пишется юс-кейсом. Двусторонний `bind` на доменное состояние запрещён.
 
 Почему — `bind` мутирует состояние мимо юс-кейса и undo, и это не видно по коду компонента.
-Эталон — `xtc-toaster/packages/web/src/presentation/components/editor.component.svelte`.
+Эталон — `xtc-toaster/packages/web/src/infrastructure/presentation/components/editor.component.svelte`.
 
 Исключения — `$state` только для состояния, которое умирает вместе с компонентом и не входит ни в
 один юс-кейс (открыт ли поповер); копия доменных данных «локальной» не считается.
