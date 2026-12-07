@@ -208,6 +208,20 @@ export function validateRules(rules: Rule[]): string[] {
     if (rule.body.length < 20) {
       errors.push(`${rule.file}: ${rule.id} — нет текста правила`);
     }
+
+    // C-6: a draft or stable rule has the three sections structure.md promises.
+    // `proposed` и `deprecated` — не требования, у них секции не обязательны.
+    if (status === "draft" || status === "stable") {
+      if (!rule.body.includes("Почему —")) {
+        errors.push(`${rule.file}: ${rule.id} — нет секции «Почему —» (обязательна для ${status})`);
+      }
+      if (!rule.body.includes("Эталон —") && !rule.body.includes("Эталоны —")) {
+        errors.push(`${rule.file}: ${rule.id} — нет секции «Эталон —» (обязательна для ${status})`);
+      }
+      if (!rule.body.includes("Исключения —")) {
+        errors.push(`${rule.file}: ${rule.id} — нет секции «Исключения —» (если исключений нет, записать «нет»)`);
+      }
+    }
   }
 
   // C-5: замена удалённого правила существует и не указывает на само правило.

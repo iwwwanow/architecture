@@ -19,7 +19,7 @@ src/
 │   ├── db/             # *.db.ts, schema/*.schema.ts, utils/*.util.ts, миграции
 │   ├── workers/        # циклы обработки очереди (*.worker.ts)
 │   ├── localization/   # тексты и t.localization.ts
-│   └── shared/         # общие помощники (*.helper.ts), порт не реализуют
+│   └── shared/         # общие помощники (*.helper.ts)
 ├── composition/        # infrastructure.module.ts → application.module.ts →
 │                       # presentation.module.ts, root.module.ts, index.ts
 ├── config.ts           # единственное чтение process.env, схема и валидация
@@ -27,24 +27,16 @@ src/
     └── main.ts         # конфиг → composeApp → lifecycle
 ```
 
-`domain` здесь — контракты ядра (типы + порты) и только при реальной потребности; entity/value
-object ради паттерна не заводятся.
+`domain` здесь — типы и инварианты; доменные интерфейсы — только по `uc-04`; entity/value object
+ради паттерна не заводятся.
 
 ## Правила
 
-Действуют `bnd`, `uc`, `sta`, `nam`, `rel`, `txt`, `db`, `doc`, `tst`, `ver`. Дополнительно:
+Действуют `bnd`, `uc`, `sta`, `nam`, `rel`, `txt`, `db`, `doc`, `tst`, `ver`.
 
-- внутри `infrastructure` входящие и исходящие адаптеры различаются, даже если технология одна:
-  Telegram-бот (`infrastructure/presentation/`) вызывает юс-кейсы, Telegram-канал
-  (`infrastructure/adapters/`) реализует порт;
-- `worker` — драйвер в `infrastructure/workers/`: вызывает юс-кейсы, порт не реализует;
-- тексты и `t()` — в `infrastructure/localization/`; `application` описывает сообщение
-  `{ key, params }`, а `presentation`, `adapters` и `workers` читают `t` из этого же слоя;
-- у каждой стадии обработки задачи свой retry-бюджет и backoff; артефакт стадии сохраняется, чтобы
-  повтор не переделывал предыдущую;
-- startup recovery обязателен: задача, оставшаяся `processing` после падения, не теряется;
-- `/healthz` проверяет живость event loop; проверка зависимости добавляется, только если за сигналом
-  следует перезапуск или выход процесса.
+Нормы — в правилах; профиль задаёт только дерево и набор групп. Специфика службы — `bnd-06`
+(входящие и исходящие адаптеры, `worker`), `uc-06` (общий помощник — не порт), `rel-04`, `rel-06`,
+`rel-08`, `txt-01`.
 
 Эталон — `kanalveschaniya/src`: `infrastructure/presentation`, `adapters`, `workers`, `localization`,
 `shared`, `entrypoints/main.ts`. `xtc-toaster/packages/server` — долг: `repository/` вместо

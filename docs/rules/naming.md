@@ -57,7 +57,8 @@ Unit-тест лежит рядом с кодом: `<name>.test.ts`. Интег�
 Эталоны — `xtc-toaster/packages/web/src/application/use-cases/*/*.test.ts`,
 `xtc-toaster/packages/server/tests/server.test.ts`.
 
-Исключения — общий harness для интеграционных тестов — `tests/harness.ts`.
+Исключения — общий код интеграционных тестов живёт в `tests/harness.ts` и только там; второй общий
+файл — повод перенести его в `application/shared` или `infrastructure/shared`.
 
 ## arch-nam-03 — Баррель на директорию
 
@@ -79,7 +80,7 @@ default-экспортов не работает.
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-import-x (web); review
+**Enforced by:** eslint-plugin-import-x (web: импорты); review (форма)
 **Since:** 1.0.0
 
 Между слоями импорт идёт через баррель слоя; внутри `infrastructure` — через баррель суб-области

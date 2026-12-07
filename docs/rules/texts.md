@@ -4,7 +4,7 @@
 
 **Status:** draft
 **Applies to:** web, service
-**Enforced by:** тест локализации
+**Enforced by:** t.localization.test.ts
 **Since:** 1.0.0
 
 Пользовательские тексты и единственный загрузчик `t.localization.ts` (`t(key, params)`) живут только
@@ -21,5 +21,6 @@
 `t.localization.test.ts`); для web — `xtc-toaster/packages/web/src/presentation/localization/`
 (`en.localization.json`; переезд в `infrastructure/localization/` — долг).
 
-Исключения — пользовательская ошибка приходит из `application` кодом/дескриптором, а текст рендерит
-`presentation`; технические сообщения логов не локализуются; дев-страницы (`?menu`) — вне.
+Исключения — пользовательская ошибка приходит из `application` контрактом `{ key, params }` (как в
+основном тексте), а текст рендерит `presentation`; технические сообщения логов не локализуются;
+дев-страницы (`?menu`) — вне.

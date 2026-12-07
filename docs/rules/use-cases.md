@@ -4,7 +4,7 @@
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** review + eslint-plugin-check-file (web)
+**Enforced by:** eslint-plugin-check-file (web: имена и директории); review (форма)
 **Since:** 1.0.0
 
 Юс-кейс — класс с единственным публичным `execute`. Связанные шаги — приватные методы, файл — один.
@@ -65,7 +65,7 @@ Telegram или БД. Решение принято 05.12.2026. Порт, объ
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-check-file (web); review
+**Enforced by:** eslint-plugin-check-file (web: имена и директории); review (форма)
 **Since:** 1.0.0
 
 Репозиторий хранит состояние домена и объявляется в `application/repositories/*.repository.ts`.
@@ -85,7 +85,7 @@ Telegram или БД. Решение принято 05.12.2026. Порт, объ
 `packages/web/src/application/repositories/persist.repository.ts`,
 `packages/web/src/application/ports/render-socket.port.ts`.
 
-Исключения — нет.
+Исключения — интерфейс, который `domain` использует сам (`uc-04`); в эталонах такого нет.
 
 ## arch-uc-06 — Адаптер реализует один порт
 
@@ -117,8 +117,9 @@ Telegram или БД. Решение принято 05.12.2026. Порт, объ
 через порт: прямой `fs` запрещён и для него.
 
 Почему — состояние в юс-кейсе нельзя ни перезапустить, ни распараллелить, а прямой I/O обходит
-порт и тесты. В `kanalveschaniya` домен тонкий, поэтому бизнес-логика законно лежит в юс-кейсе.
-Эталон — `kanalveschaniya/src/application/use-cases/download-job.use-case.ts`,
+порт и тесты. Бизнес-правило живёт в `domain`, если выражается инвариантом сущности; иначе — в
+юс-кейсе. Инвариант, понадобившийся второму юс-кейсу, уезжает в `domain`. Эталон —
+`kanalveschaniya/src/application/use-cases/download-job.use-case.ts`,
 `xtc-toaster/packages/web/src/application/use-cases/graph/delete-nodes.use-case.ts`.
 
 Исключения — нет.
@@ -127,7 +128,7 @@ Telegram или БД. Решение принято 05.12.2026. Порт, объ
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-check-file (web); review
+**Enforced by:** eslint-plugin-check-file (web: имена и директории); review (форма)
 **Since:** 1.0.0
 
 Маппинг между внешним форматом и моделью — `application/mappers/*.mapper.ts`. Чистый помощник

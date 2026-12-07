@@ -18,7 +18,13 @@ function parse(content: string, fileName = "boundaries.md"): ParseResult {
   }
 }
 
-const TEXT = "Правило — одно-два предложения, их достаточно, чтобы пройти проверку текста.";
+const TEXT = `Правило — одно-два предложения, их достаточно, чтобы пройти проверку текста.
+
+Почему — причина.
+
+Эталон — \`packages/web/src/example.ts\`.
+
+Исключения — нет.`;
 
 interface Overrides {
   status?: string;
@@ -100,6 +106,42 @@ describe("C-2: статус и Since согласованы", () => {
 
   test("proposed с «—» принимается", () => {
     const { rules } = parse(rule("arch-bnd-01", "Название", { status: "proposed", since: "—" }));
+
+    expect(validateRules(rules)).toEqual([]);
+  });
+});
+
+describe("C-6: секции действующего правила", () => {
+  const raw = (status: string, since: string, body: string) => `## arch-bnd-01 — Название
+
+**Status:** ${status}
+**Applies to:** web
+**Enforced by:** review
+**Since:** ${since}
+
+${body}
+`;
+
+  test("draft без «Почему», «Эталон» и «Исключения» — три ошибки", () => {
+    const { rules } = parse(raw("draft", "1.0.0", "Только текст правила, без обязательных секций."));
+    const errors = validateRules(rules);
+
+    expect(errors).toHaveLength(3);
+    expect(errors.join("\n")).toContain("Почему —");
+    expect(errors.join("\n")).toContain("Эталон —");
+    expect(errors.join("\n")).toContain("Исключения —");
+  });
+
+  test("proposed без секций принимается", () => {
+    const { rules } = parse(raw("proposed", "—", "Только текст предложения, без обязательных секций."));
+
+    expect(validateRules(rules)).toEqual([]);
+  });
+
+  test("«Эталоны —» тоже считается секцией", () => {
+    const { rules } = parse(
+      raw("draft", "1.0.0", "Текст правила.\n\nПочему — причина.\n\nЭталоны — `src/a.ts`.\n\nИсключения — нет."),
+    );
 
     expect(validateRules(rules)).toEqual([]);
   });
