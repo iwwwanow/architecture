@@ -36,6 +36,21 @@ describe("web config", () => {
     expect(imports.rules["import-x/no-internal-modules"][1].allow).toContain("web/*");
   });
 
+  test("refuses a relative import that climbs out of the layer", () => {
+    const restricted = block(web({ aliases: ["web/*"] }), "no-restricted-imports");
+    const patterns = restricted.rules["no-restricted-imports"][1].patterns[0];
+
+    expect(patterns.group).toEqual([
+      "../**/application",
+      "../**/application/**",
+      "../**/infrastructure",
+      "../**/infrastructure/**",
+      "../**/entrypoints",
+      "../**/entrypoints/**",
+    ]);
+    expect(patterns.message).toContain("web/application");
+  });
+
   test("splits infrastructure into exclusive sub-area elements", () => {
     const elements = block(web(), "boundaries/dependencies").settings["boundaries/elements"];
     const areas = ["presentation", "adapters", "workers", "repositories", "localization", "shared"];
@@ -198,7 +213,7 @@ describe("naming", () => {
     expect(SCOPES).toContain("use-case");
     expect(SCOPES).toContain("component");
     expect(SCOPES).toContain("localization");
-    expect(SCOPE_DIRS["*.localization.ts"]).toBe("**/infrastructure/localization/");
+    expect(SCOPE_DIRS["*.localization.ts"]).toBe("**/{infrastructure,application}/localization/");
     expect(SCOPE_DIRS["*.helper.ts"]).toBe("**/infrastructure/shared/");
     expect(SCOPE_DIRS["@(main).ts"]).toBe("**/entrypoints/");
     expect(SCOPE_DIRS["@(config).ts"]).toBe("@(src)/");

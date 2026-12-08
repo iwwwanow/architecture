@@ -14,7 +14,9 @@
 `store` (хранилище одного адаптера, `uc-05`) → `infrastructure/repositories/`, `store.svelte` →
 `infrastructure/presentation/state/`, `adapter` → `infrastructure/adapters/`, `helper` →
 `infrastructure/shared/`, `worker` → `infrastructure/workers/`, `db` → `infrastructure/db/`,
-`schema` → `infrastructure/db/schema/`, `localization` → `infrastructure/localization/`,
+`schema` → `infrastructure/db/schema/`, `localization` → `infrastructure/localization/` (тексты и
+загрузчик `t.localization.ts`) и `application/localization/` (реестр ключей и контракт сообщения
+`{ key, params }`),
 `mapper` → `application/mappers/`, `util` → `application/shared/`, `infrastructure/presentation/**`
 и `infrastructure/db/utils/`, `module` → `composition/`, `context` →
 `infrastructure/presentation/state/`, `hook` → `infrastructure/presentation/hooks/`, `component` →
@@ -86,15 +88,23 @@ default-экспортов не работает.
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-import-x (web: импорты); review (форма)
+**Enforced by:** eslint-plugin-import-x (web: баррели, глубина), `no-restricted-imports` (web:
+относительные пути через границу слоя); review (service)
 **Since:** 1.0.0
 
 Между слоями импорт идёт через баррель слоя; внутри `infrastructure` — через баррель суб-области
 (`presentation`, `adapters`, `workers`, `localization`, `shared`), внутри `application` — напрямую
 (баррель на себя замкнул бы цикл). Глубокие относительные пути через границу слоя запрещены.
 
-Почему — границу видно в импорте, а перенос файла внутри слоя не ломает потребителей.
-Эталон — `xtc-toaster/packages/web/eslint.config.js` (`import-x/no-internal-modules`).
+В `web` баррель слоя доступен tsconfig-алиасом (`web/application`, `web/infrastructure`,
+`web/entrypoints`), и межслойный импорт идёт им — и в коде, и в тестах; внутри слоя путь остаётся
+относительным. В `service` алиасов нет, там баррель слоя — обычный путь. Тесты подчиняются тем же
+правилам, что и код: отдельного тестового исключения нет.
+
+Почему — границу видно в импорте, а перенос файла внутри слоя не ломает потребителей. Один стиль на
+код и тесты — не приходится помнить, где какой. Эталон —
+`iwwwanow_architecture/packages/eslint-config/src/web.js` (`import-x/no-internal-modules`,
+`no-restricted-imports`), `xtc-toaster/packages/web/eslint.config.js` (алиасы `web/*`).
 
 Исключения — нет.
 
@@ -138,3 +148,29 @@ default-экспортов не работает.
 `xtc-toaster/packages/web/src/application/shared/layout.util.ts` (раскладка).
 
 Исключения — нет.
+
+## arch-nam-07 — Компонент — разметка, хук — поведение
+
+**Status:** draft
+**Applies to:** web
+**Enforced by:** review
+**Since:** 1.8.0
+
+`*.component.svelte` — разметка: пропсы, дети, `bind:` и подписки на события. Данные и обработчики
+собирает парный хук (`*.hook.svelte.ts`; `*.hook.ts`, если рун нет), компонент получает их одним
+инстансом и отдаёт фреймворку spread-ом: `const editor = useEditor(session)`,
+`<SvelteFlow {...editor.flow}>`. Состояние, которое разметка читает и связывает обратно (`bind:zone`,
+`bind:this`), — `$state`-поля класса хука, а не поля объектного литерала: литерал теряет реактивность
+молча, и видно это только в браузере.
+
+Хук делится по роли, а не по строкам: canvas, drop, drag, connections. Регистрация компонентов
+(`nodeTypes`, `edgeTypes`) остаётся в компоненте — это разметка, а не поведение.
+
+Почему — компонент на несколько сотен строк прячет и разметку, и жесты; по хукам роли видно, что где
+меняется, и жест проверяется отдельно от вёрстки. Решение принято 08.12.2026 на `editor.component.svelte`
+(362 строки → 53): логика уехала в `hooks/`, разметка осталась. Эталоны —
+`xtc-toaster/packages/web/src/infrastructure/presentation/components/editor.component.svelte` и
+`xtc-toaster/packages/web/src/infrastructure/presentation/hooks/editor.hook.svelte.ts`.
+
+Исключения — компонент без поведения (только пропсы и разметка) хука не заводит: правило про
+разделение ролей, а не про обязательный парный файл.

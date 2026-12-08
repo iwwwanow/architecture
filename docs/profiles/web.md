@@ -7,7 +7,7 @@
 ```
 src/
 ├── application/            # юс-кейсы, порты, репозитории (интерфейсы), entities,
-│                           # mappers/ и shared/ — без I/O
+│                           # mappers/, shared/ и localization/ (реестр ключей) — без I/O
 ├── infrastructure/
 │   ├── presentation/       # входящие адаптеры: view model, компоненты, хуки, стили
 │   ├── adapters/           # исходящие адаптеры портов

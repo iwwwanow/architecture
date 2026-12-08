@@ -317,6 +317,33 @@ export function web(options = {}) {
       },
     },
     {
+      // A cross-layer import goes through the layer's alias (`web/application`, `web/infrastructure`,
+      // `web/entrypoints`) — arch-nam-04. A relative path that climbs out of the current layer is refused:
+      // inside a layer and inside a sub-area the relative path stays. `**` matches the `..` segments too.
+      files: sourceFiles,
+      rules: {
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: [
+                  "../**/application",
+                  "../**/application/**",
+                  "../**/infrastructure",
+                  "../**/infrastructure/**",
+                  "../**/entrypoints",
+                  "../**/entrypoints/**",
+                ],
+                message:
+                  "Межслойный импорт — через алиас слоя (web/application, web/infrastructure, web/entrypoints).",
+              },
+            ],
+          },
+        ],
+      },
+    },
+    {
       // A layer may import only the packages its own package.json declares. The rule picks the nearest
       // package.json, so the per-layer split needs no extra options. Layer aliases are internal, not npm
       // packages: the rule skips them, their direction is `boundaries/dependencies`' business.

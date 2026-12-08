@@ -8,10 +8,11 @@
 src/
 ├── domain/             # типы, инварианты, доменные интерфейсы; имена по понятию, без скоупа
 ├── application/
-│   ├── ports/          # контракты наружу; контракт сообщения { key, params }
+│   ├── ports/          # контракты наружу
 │   ├── repositories/   # контракты состояния домена
 │   ├── use-cases/      # сценарии, один публичный execute
-│   └── shared/         # чистые помощники (*.util.ts)
+│   ├── shared/         # чистые помощники (*.util.ts)
+│   └── localization/   # реестр ключей и контракт сообщения { key, params }
 ├── infrastructure/
 │   ├── presentation/   # входящие адаптеры: handlers/, transport/, utils/
 │   ├── adapters/       # реализации портов
