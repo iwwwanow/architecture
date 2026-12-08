@@ -1,3 +1,10 @@
+## [1.8.1](https://github.com/iwwwanow/architecture/compare/v1.8.0...v1.8.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **eslint-config:** allow the service edges the rules already require ([df870f4](https://github.com/iwwwanow/architecture/commit/df870f43a5a8ac7023b06efd3f495bb5c51b3615))
+
 # [1.8.0](https://github.com/iwwwanow/architecture/compare/v1.7.1...v1.8.0) (2026-12-08)
 
 
