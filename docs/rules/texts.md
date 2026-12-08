@@ -47,7 +47,7 @@ service).
 
 Эталоны — `xtc-toaster/packages/contract/src/error.ts` (реестр и контракт ws-сообщения) и
 `xtc-toaster/packages/web/src/infrastructure/localization/` (`t`, `errorText`, тест реестра);
-`kanalveschaniya/src/application/shared/notification.util.ts` (`TEXT_PARAMS`, `Notification`) и
-`kanalveschaniya/src/infrastructure/localization/`.
+`kanalveschaniya/src/application/localization/notification.localization.ts` (`TEXT_PARAMS`,
+`Notification`) и `kanalveschaniya/src/infrastructure/localization/`.
 
 Исключения — нет.
