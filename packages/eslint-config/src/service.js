@@ -191,23 +191,16 @@ export function service(options = {}) {
                 },
               },
               {
-                // An outgoing adapter: one port or repository of the application, and the domain types
-                // its implementation speaks in.
+                // An outgoing adapter: one port or repository of the application, the texts it shows,
+                // the store contract it is handed, and the domain types its implementation speaks in.
+                // Texts are `localization` (txt-01); a `*.store.ts` contract lives next to its
+                // implementation in `repositories` (uc-05), so the adapter reads that type from the
+                // sub-area barrel.
                 from: { element: { type: "adapters" } },
                 allow: {
                   to: [
                     { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
-                    { element: { type: "shared" } },
-                    { module: { origin: ["external", "core"] } },
-                  ],
-                },
-              },
-              {
-                // A queue loop: the application's scenarios and the repositories it reads through.
-                from: { element: { type: "workers" } },
-                allow: {
-                  to: [
-                    { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
+                    { element: { type: "localization", fileInternalPath: "index.ts" } },
                     { element: { type: "repositories", fileInternalPath: "index.ts" } },
                     { element: { type: "shared" } },
                     { module: { origin: ["external", "core"] } },
@@ -215,10 +208,28 @@ export function service(options = {}) {
                 },
               },
               {
+                // A queue loop: the application's scenarios, the repositories it reads through and
+                // the texts it shows (txt-01 — presentation, adapters and workers read `t`).
+                from: { element: { type: "workers" } },
+                allow: {
+                  to: [
+                    { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
+                    { element: { type: "repositories", fileInternalPath: "index.ts" } },
+                    { element: { type: "localization", fileInternalPath: "index.ts" } },
+                    { element: { type: "shared" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
+              },
+              {
+                // A repository: the application's contract, the domain it speaks in, and the schema it
+                // queries through the `db` barrel. The barrel also exports the connection, but opening
+                // a second one is the composition's job — review keeps that out (db-01).
                 from: { element: { type: "repositories" } },
                 allow: {
                   to: [
                     { element: { type: ["application", "domain"], fileInternalPath: "index.ts" } },
+                    { element: { type: "db", fileInternalPath: "index.ts" } },
                     { element: { type: "shared" } },
                     { module: { origin: ["external", "core"] } },
                   ],
@@ -236,8 +247,15 @@ export function service(options = {}) {
                 },
               },
               {
+                // The texts of the app: the locale files and the loader. The key registry is the
+                // application's (txt-02), so the loader reads it through the layer barrel.
                 from: { element: { type: "localization" } },
-                allow: { to: { module: { origin: ["external", "core"] } } },
+                allow: {
+                  to: [
+                    { element: { type: "application", fileInternalPath: "index.ts" } },
+                    { module: { origin: ["external", "core"] } },
+                  ],
+                },
               },
               {
                 from: { element: { type: "shared" } },

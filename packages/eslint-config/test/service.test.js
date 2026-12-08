@@ -59,18 +59,35 @@ describe("service config", () => {
     };
 
     expect(targets("presentation")).toEqual(["application", "domain", "localization", "shared"]);
-    expect(targets("adapters")).toEqual(["application", "domain", "shared"]);
-    expect(targets("workers")).toEqual(["application", "domain", "repositories", "shared"]);
-    expect(targets("repositories")).toEqual(["application", "domain", "shared"]);
+    expect(targets("adapters")).toEqual(["application", "domain", "localization", "repositories", "shared"]);
+    expect(targets("workers")).toEqual(["application", "domain", "repositories", "localization", "shared"]);
+    expect(targets("repositories")).toEqual(["application", "domain", "db", "shared"]);
     expect(targets("db")).toEqual(["domain", "shared"]);
-    expect(targets("localization")).toEqual([]);
+    expect(targets("localization")).toEqual(["application"]);
     expect(targets("shared")).toEqual(["application", "domain"]);
+
+    // The edges the rules already require: the schema a repository queries (db-01), the texts an
+    // adapter or a worker shows (txt-01), the store contract an adapter is handed (uc-05), and the
+    // key registry the loader checks against (txt-02). Each one goes through the sub-area barrel.
+    expect(policy(service(), "repositories").allow.to).toContainEqual({
+      element: { type: "db", fileInternalPath: "index.ts" },
+    });
+    expect(policy(service(), "adapters").allow.to).toContainEqual({
+      element: { type: "repositories", fileInternalPath: "index.ts" },
+    });
 
     // The siblings of an infrastructure sub-area are boundaries, not plumbing.
     expect(targets("presentation")).not.toContain("adapters");
     expect(targets("presentation")).not.toContain("workers");
     expect(targets("adapters")).not.toContain("presentation");
-    expect(targets("repositories")).not.toContain("db");
+    expect(targets("adapters")).not.toContain("workers");
+    expect(targets("adapters")).not.toContain("db");
+    expect(targets("workers")).not.toContain("presentation");
+    expect(targets("workers")).not.toContain("adapters");
+    expect(targets("workers")).not.toContain("db");
+    expect(targets("repositories")).not.toContain("adapters");
+    expect(targets("repositories")).not.toContain("workers");
+    expect(targets("db")).not.toContain("repositories");
     expect(targets("localization")).not.toContain("shared");
 
     for (const area of ["presentation", "adapters", "workers", "repositories", "db", "localization", "shared"]) {

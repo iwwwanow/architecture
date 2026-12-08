@@ -39,6 +39,12 @@ src/
 (входящие и исходящие адаптеры, `worker`), `uc-06` (общий помощник — не порт), `rel-04`, `rel-06`,
 `rel-08`, `txt-01`.
 
+Направления между суб-областями `infrastructure` — только через их баррели: репозиторий берёт схему из
+`db/index.ts` (соединение открывает `composition`, `db-01`), адаптер и воркер читают `t` из
+`localization/index.ts`, тип контракта `*.store.ts` приходит из `repositories/index.ts`, загрузчик
+текстов читает реестр ключей из барреля `application` (`txt-01`, `txt-02`, `uc-05`). Остальные
+соседи друг друга не видят.
+
 Эталон — `kanalveschaniya/src`: `infrastructure/presentation`, `adapters`, `workers`, `localization`,
 `shared`, `entrypoints/main.ts`. `xtc-toaster/packages/server` — долг: `repository/` вместо
 `repositories/`, нет `domain/` и `composition/`.
