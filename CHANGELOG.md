@@ -1,3 +1,11 @@
+# [1.8.0](https://github.com/iwwwanow/architecture/compare/v1.7.1...v1.8.0) (2026-12-08)
+
+
+### Features
+
+* **rules:** add the mapper form rule (arch-nam-06) ([b068cb8](https://github.com/iwwwanow/architecture/commit/b068cb8179460e98b43bc2f1cc5cbcf34033d24e))
+* **rules:** localize the message registry in application and add the component/hook rule ([81fc66c](https://github.com/iwwwanow/architecture/commit/81fc66ce1df1412c742eaf9c099953c74c31036e))
+
 ## [1.7.1](https://github.com/iwwwanow/architecture/compare/v1.7.0...v1.7.1) (2026-12-07)
 
 
