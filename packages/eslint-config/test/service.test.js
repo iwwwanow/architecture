@@ -186,7 +186,7 @@ describe("service config", () => {
     expect(restricted.ignores).toEqual(["src/application/**/*.test.ts"]);
     expect(restricted.rules["no-restricted-imports"][1].patterns).toEqual([
       {
-        group: ["@scope/lib/*", "!@scope/lib/domain"],
+        group: ["@scope/lib/**", "!@scope/lib/domain"],
         message: expect.stringContaining("bnd-03"),
       },
     ]);
@@ -203,10 +203,10 @@ describe("service config", () => {
 
     expect(restricted.rules["no-restricted-imports"][1].patterns).toEqual([
       {
-        group: ["@scope/lib/*", "!@scope/lib/domain", "!@scope/lib/contract"],
+        group: ["@scope/lib/**", "!@scope/lib/domain", "!@scope/lib/contract"],
         message: expect.any(String),
       },
-      { group: ["some-lib/*", "!some-lib/port"], message: expect.any(String) },
+      { group: ["some-lib/**", "!some-lib/port"], message: expect.any(String) },
     ]);
   });
 
@@ -234,6 +234,9 @@ describe("service config", () => {
       expect.stringContaining("applicationPackages"),
     ]);
     expect(await restricted('import "@scope/lib/domain";')).toEqual([]);
+    expect(await restricted('import "@scope/lib/domain/internal";')).toEqual([
+      expect.stringContaining("applicationPackages"),
+    ]);
     expect(await restricted('import "@scope/contract";')).toEqual([]);
     expect(await restricted('import "../domain";')).toEqual([expect.stringContaining("server/*")]);
   }, 20_000);
@@ -261,7 +264,7 @@ describe("service config", () => {
 
     expect(patterns[0].group[0]).toBe("../**/application");
     expect(patterns[0].message).toContain("server/*");
-    expect(patterns[1].group).toEqual(["@scope/lib/*", "!@scope/lib/domain"]);
+    expect(patterns[1].group).toEqual(["@scope/lib/**", "!@scope/lib/domain"]);
   });
 
   test("puts the domain naming override in its own block", () => {

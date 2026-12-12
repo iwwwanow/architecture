@@ -81,7 +81,8 @@ function applicationSubpathPatterns(applicationPackages) {
   }
 
   return [...subpathsByPackage].map(([packageName, subpaths]) => ({
-    group: [`${packageName}/*`, ...subpaths.map((subpath) => `!${packageName}/${subpath}`)],
+    // `pkg/**` — any depth: a declared subpath is a layer barrel, not a directory to import from.
+    group: [`${packageName}/**`, ...subpaths.map((subpath) => `!${packageName}/${subpath}`)],
     message: "application берёт только контракты, объявленные в applicationPackages (bnd-03).",
   }));
 }
