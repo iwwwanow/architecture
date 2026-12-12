@@ -305,9 +305,9 @@ export function web(options = {}) {
       },
     },
     {
-      // Directory barrels inside presentation / infrastructure: a directory with `index.ts` is entered
-      // through it. `application` composes its modules directly (a barrel would cycle). Layer aliases are
-      // resolved through tsconfig paths; deep externals and stylesheets are not modules.
+      // Directory barrels in every layer: a directory with `index.ts` is entered through it, `application`
+      // included — the directory barrel is not the layer barrel, so it cannot cycle the layer (nam-04).
+      // Layer aliases are resolved through tsconfig paths; deep externals and stylesheets are not modules.
       files: sourceFiles,
       plugins: { "import-x": importX },
       settings: importSettings,
@@ -320,7 +320,7 @@ export function web(options = {}) {
               ...deepImports,
               "**/presentation/**/index.ts",
               "**/infrastructure/**/index.ts",
-              "**/application/**",
+              "**/application/**/index.ts",
             ],
           },
         ],

@@ -36,6 +36,14 @@ describe("web config", () => {
     expect(imports.rules["import-x/no-internal-modules"][1].allow).toContain("web/*");
   });
 
+  test("enters every directory through its barrel", () => {
+    const allow = block(web(), "import-x/no-internal-modules").rules["import-x/no-internal-modules"][1]
+      .allow;
+
+    expect(allow).toContain("**/application/**/index.ts");
+    expect(allow).not.toContain("**/application/**");
+  });
+
   test("refuses a relative import that climbs out of the layer", () => {
     const restricted = block(web({ aliases: ["web/*"] }), "no-restricted-imports");
     const patterns = restricted.rules["no-restricted-imports"][1].patterns[0];

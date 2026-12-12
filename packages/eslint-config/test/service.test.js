@@ -198,7 +198,10 @@ describe("service config", () => {
 
     const imports = block(config, "import-x/no-internal-modules");
     expect(imports.settings["import-x/internal-regex"]).toBe("^server/");
-    expect(imports.rules["import-x/no-internal-modules"][1].allow).toContain("server/*");
+    const allow = imports.rules["import-x/no-internal-modules"][1].allow;
+    expect(allow).toContain("server/*");
+    expect(allow).toContain("**/application/**/index.ts");
+    expect(allow).not.toContain("**/application/**");
 
     const restricted = block(config, "no-restricted-imports");
     const patterns = restricted.rules["no-restricted-imports"][1].patterns[0];
@@ -215,10 +218,16 @@ describe("service config", () => {
     expect(patterns.message).toContain("server/*");
   });
 
-  test("keeps a service without aliases on relative paths", () => {
+  test("enforces directory barrels without aliases", () => {
     const config = service();
 
-    expect(block(config, "import-x/no-internal-modules")).toBeUndefined();
+    const imports = block(config, "import-x/no-internal-modules");
+    expect(imports.rules["import-x/no-internal-modules"][1].allow).toEqual([
+      "**/application/**/index.ts",
+      "**/domain/**/index.ts",
+      "**/infrastructure/**/index.ts",
+      "**/presentation/**/index.ts",
+    ]);
     expect(block(config, "no-restricted-imports")).toBeUndefined();
   });
 

@@ -34,7 +34,8 @@ const INFRASTRUCTURE_SUB_AREAS = [
  * @property {string[]} [aliases] tsconfig path aliases that point inside the project (`server/*`); the
  *   layer barrels are imported through them, and they are treated as internal so
  *   `import-x/no-extraneous-dependencies` does not mistake them for packages. With aliases passed the
- *   config also enforces the barrel imports (nam-04); without them a service keeps relative paths.
+ *   config also refuses relative paths across layers (nam-04); directory barrels are enforced either
+ *   way, without them a service keeps relative paths between layers.
  * @property {string[]} [deepImports] additional package subpaths allowed by
  *   `import-x/no-internal-modules`.
  * @property {string} [internalRegex] overrides the `import-x/internal-regex` derived from `aliases`.
@@ -52,8 +53,9 @@ function aliasToRegex(alias) {
 }
 
 /**
- * Flat ESLint config for the service profile: layer direction, infrastructure sub-areas, file names and
- * scopes. Directory barrels and sub-area imports inside `infrastructure` stay on review (bnd-01, nam-04).
+ * Flat ESLint config for the service profile: layer direction, infrastructure sub-areas, directory
+ * barrels, file names and scopes. The layer barrels are enforced through the aliases when the project
+ * declares them (nam-04).
  *
  * @param {ServiceConfigOptions} [options]
  * @returns {import("eslint").Linter.Config[]}
@@ -311,30 +313,33 @@ export function service(options = {}) {
         ],
       },
     },
-    // A layer is entered through its alias (`server/application`), a directory through its `index.ts`;
-    // `application` composes its modules directly — a barrel there would cycle (nam-04). The rules are
-    // added only when the project declared aliases: a service without them keeps relative paths.
+    // A directory is entered through its `index.ts` — in every layer, `application` included: the
+    // directory barrel is not the layer barrel, so it cannot cycle the layer (nam-03, nam-04).
+    {
+      files: [sourceFiles],
+      plugins: { "import-x": importX },
+      settings: importSettings,
+      rules: {
+        "import-x/no-internal-modules": [
+          "error",
+          {
+            allow: [
+              ...aliases,
+              ...deepImports,
+              "**/application/**/index.ts",
+              "**/domain/**/index.ts",
+              "**/infrastructure/**/index.ts",
+              "**/presentation/**/index.ts",
+            ],
+          },
+        ],
+      },
+    },
+    // A layer is entered through its alias (`server/application`); a relative path that climbs out of
+    // the current layer is refused. The rules are added only when the project declared aliases: a
+    // service without them keeps relative paths between layers.
     ...(aliases.length
       ? [
-          {
-            files: [sourceFiles],
-            plugins: { "import-x": importX },
-            settings: importSettings,
-            rules: {
-              "import-x/no-internal-modules": [
-                "error",
-                {
-                  allow: [
-                    ...aliases,
-                    ...deepImports,
-                    "**/presentation/**/index.ts",
-                    "**/infrastructure/**/index.ts",
-                    "**/application/**",
-                  ],
-                },
-              ],
-            },
-          },
           {
             // A cross-layer import goes through the layer alias; a relative path that climbs out of the
             // current layer is refused. Inside a layer and inside a sub-area the relative path stays.
