@@ -1,3 +1,10 @@
+# [1.9.0](https://github.com/iwwwanow/architecture/compare/v1.8.1...v1.9.0) (2026-12-12)
+
+
+### Features
+
+* **eslint-config:** import types with a top-level import type statement ([c559397](https://github.com/iwwwanow/architecture/commit/c559397d5206da6862432fe39ed8f5cc75cb94d8))
+
 ## [1.8.1](https://github.com/iwwwanow/architecture/compare/v1.8.0...v1.8.1) (2026-12-08)
 
 
