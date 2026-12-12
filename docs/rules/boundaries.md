@@ -71,7 +71,8 @@ UI нет `presentation`.
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-boundaries + eslint-plugin-import-x (web); review (service, lib)
+**Enforced by:** eslint-plugin-boundaries + eslint-plugin-import-x (web; service с алиасами);
+review (lib)
 **Since:** 1.0.0
 
 Слой — директория (при необходимости — пакет workspace) с одним баррелем. Внутри `infrastructure` —

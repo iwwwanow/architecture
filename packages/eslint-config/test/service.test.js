@@ -193,6 +193,35 @@ describe("service config", () => {
     });
   });
 
+  test("enforces the layer barrels through the aliases", () => {
+    const config = service({ root: "/project", aliases: ["server/*"] });
+
+    const imports = block(config, "import-x/no-internal-modules");
+    expect(imports.settings["import-x/internal-regex"]).toBe("^server/");
+    expect(imports.rules["import-x/no-internal-modules"][1].allow).toContain("server/*");
+
+    const restricted = block(config, "no-restricted-imports");
+    const patterns = restricted.rules["no-restricted-imports"][1].patterns[0];
+    expect(patterns.group).toEqual([
+      "../**/application",
+      "../**/application/**",
+      "../**/domain",
+      "../**/domain/**",
+      "../**/infrastructure",
+      "../**/infrastructure/**",
+      "../**/entrypoints",
+      "../**/entrypoints/**",
+    ]);
+    expect(patterns.message).toContain("server/*");
+  });
+
+  test("keeps a service without aliases on relative paths", () => {
+    const config = service();
+
+    expect(block(config, "import-x/no-internal-modules")).toBeUndefined();
+    expect(block(config, "no-restricted-imports")).toBeUndefined();
+  });
+
   test("keeps type imports on their own statement", () => {
     const specifiers = block(service(), "import-x/consistent-type-specifier-style");
 

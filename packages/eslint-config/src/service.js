@@ -31,8 +31,12 @@ const INFRASTRUCTURE_SUB_AREAS = [
  * @property {string} [tsconfig] tsconfig path relative to `root`; defaults to `tsconfig.json`.
  * @property {string[]} [applicationPackages] workspace contracts `application` may import besides
  *   `zod` (bnd-03); everything else external is reachable only from the outer layers and tests.
- * @property {string[]} [aliases] tsconfig path aliases that point inside the project; they are
- *   treated as internal so `import-x/no-extraneous-dependencies` does not mistake them for packages.
+ * @property {string[]} [aliases] tsconfig path aliases that point inside the project (`server/*`); the
+ *   layer barrels are imported through them, and they are treated as internal so
+ *   `import-x/no-extraneous-dependencies` does not mistake them for packages. With aliases passed the
+ *   config also enforces the barrel imports (nam-04); without them a service keeps relative paths.
+ * @property {string[]} [deepImports] additional package subpaths allowed by
+ *   `import-x/no-internal-modules`.
  * @property {string} [internalRegex] overrides the `import-x/internal-regex` derived from `aliases`.
  * @property {string[]} [ignores] extra global ignores; defaults to `dist/**`.
  * @property {Record<string, string>} [scopeDirs] extra `check-file/folder-match-with-fex` entries or
@@ -58,6 +62,7 @@ export function service(options = {}) {
   const root = path.resolve(options.root ?? process.cwd());
   const tsconfig = path.resolve(root, options.tsconfig ?? "tsconfig.json");
   const aliases = options.aliases ?? [];
+  const deepImports = options.deepImports ?? [];
   // `zod` is the one external package application may always import (bnd-03); workspace contracts
   // are project-specific.
   const applicationPackages = [...new Set(["zod", ...(options.applicationPackages ?? [])])];
@@ -306,6 +311,59 @@ export function service(options = {}) {
         ],
       },
     },
+    // A layer is entered through its alias (`server/application`), a directory through its `index.ts`;
+    // `application` composes its modules directly — a barrel there would cycle (nam-04). The rules are
+    // added only when the project declared aliases: a service without them keeps relative paths.
+    ...(aliases.length
+      ? [
+          {
+            files: [sourceFiles],
+            plugins: { "import-x": importX },
+            settings: importSettings,
+            rules: {
+              "import-x/no-internal-modules": [
+                "error",
+                {
+                  allow: [
+                    ...aliases,
+                    ...deepImports,
+                    "**/presentation/**/index.ts",
+                    "**/infrastructure/**/index.ts",
+                    "**/application/**",
+                  ],
+                },
+              ],
+            },
+          },
+          {
+            // A cross-layer import goes through the layer alias; a relative path that climbs out of the
+            // current layer is refused. Inside a layer and inside a sub-area the relative path stays.
+            files: [sourceFiles],
+            rules: {
+              "no-restricted-imports": [
+                "error",
+                {
+                  patterns: [
+                    {
+                      group: [
+                        "../**/application",
+                        "../**/application/**",
+                        "../**/domain",
+                        "../**/domain/**",
+                        "../**/infrastructure",
+                        "../**/infrastructure/**",
+                        "../**/entrypoints",
+                        "../**/entrypoints/**",
+                      ],
+                      message: `Межслойный импорт — через алиас слоя (${aliases.join(", ")}).`,
+                    },
+                  ],
+                },
+              ],
+            },
+          },
+        ]
+      : []),
     {
       files: [testFiles],
       plugins: { boundaries },

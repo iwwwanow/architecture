@@ -88,23 +88,23 @@ default-экспортов не работает.
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-import-x (web: баррели, глубина), `no-restricted-imports` (web:
-относительные пути через границу слоя); review (service)
+**Enforced by:** eslint-plugin-import-x (web; service с алиасами — баррели, глубина),
+`no-restricted-imports` (web; service с алиасами — относительные пути через границу слоя)
 **Since:** 1.0.0
 
 Между слоями импорт идёт через баррель слоя; внутри `infrastructure` — через баррель суб-области
 (`presentation`, `adapters`, `workers`, `localization`, `shared`), внутри `application` — напрямую
 (баррель на себя замкнул бы цикл). Глубокие относительные пути через границу слоя запрещены.
 
-В `web` баррель слоя доступен tsconfig-алиасом (`web/application`, `web/infrastructure`,
-`web/entrypoints`), и межслойный импорт идёт им — и в коде, и в тестах; внутри слоя путь остаётся
-относительным. В `service` алиасов нет, там баррель слоя — обычный путь. Тесты подчиняются тем же
-правилам, что и код: отдельного тестового исключения нет.
+В `web` и `service` баррель слоя доступен tsconfig-алиасом (`web/application`, `server/application`),
+и межслойный импорт идёт им — и в коде, и в тестах; внутри слоя путь остаётся относительным. Тесты
+подчиняются тем же правилам, что и код: отдельного тестового исключения нет.
 
 Почему — границу видно в импорте, а перенос файла внутри слоя не ломает потребителей. Один стиль на
 код и тесты — не приходится помнить, где какой. Эталон —
-`iwwwanow_architecture/packages/eslint-config/src/web.js` (`import-x/no-internal-modules`,
-`no-restricted-imports`), `xtc-toaster/packages/web/eslint.config.js` (алиасы `web/*`).
+`iwwwanow_architecture/packages/eslint-config/src/web.js` и `service.js`
+(`import-x/no-internal-modules`, `no-restricted-imports`), `xtc-toaster/packages/web/eslint.config.js`
+и `packages/server/eslint.config.js` (алиасы `web/*`, `server/*`).
 
 Исключения — нет.
 

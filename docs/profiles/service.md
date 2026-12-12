@@ -46,5 +46,4 @@ src/
 соседи друг друга не видят.
 
 Эталон — `kanalveschaniya/src`: `infrastructure/presentation`, `adapters`, `workers`, `localization`,
-`shared`, `entrypoints/main.ts`. `xtc-toaster/packages/server` — долг: `repository/` вместо
-`repositories/`, нет `domain/` и `composition/`.
+`shared`, `entrypoints/main.ts`. `xtc-toaster/packages/server` — долг: нет `domain/` и `composition/`.
