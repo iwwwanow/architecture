@@ -1,3 +1,18 @@
+# [1.11.0](https://github.com/iwwwanow/architecture/compare/v1.10.0...v1.11.0) (2026-12-12)
+
+
+### Bug Fixes
+
+* **eslint-config:** close the undeclared workspace subpaths in application ([d6b0365](https://github.com/iwwwanow/architecture/commit/d6b0365b4c1247a86a8fa582df914902f92ff9d6))
+* **eslint-config:** refuse a deep import under a declared subpath ([37ff523](https://github.com/iwwwanow/architecture/commit/37ff523b271e4d04a28f3df8fc39f479c9af8bd4))
+
+
+### Features
+
+* **eslint-config:** enforce directory barrels in every layer ([380b6b3](https://github.com/iwwwanow/architecture/commit/380b6b38225821a43b01abfbe3c2b2273bfbbb55))
+* **rules:** allow an errorText helper over t in presentation/utils ([623fce2](https://github.com/iwwwanow/architecture/commit/623fce2a356fdbb0f12030bf7f7595196394b5a1))
+* **rules:** keep a dependency-free use case in place ([1fd89af](https://github.com/iwwwanow/architecture/commit/1fd89af801b62a1419d1aeea63142be7d4d7fe98))
+
 # [1.10.0](https://github.com/iwwwanow/architecture/compare/v1.9.0...v1.10.0) (2026-12-12)
 
 
