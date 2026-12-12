@@ -1,3 +1,10 @@
+# [1.10.0](https://github.com/iwwwanow/architecture/compare/v1.9.0...v1.10.0) (2026-12-12)
+
+
+### Features
+
+* **eslint-config:** enforce the service layer barrels through aliases ([4889ee1](https://github.com/iwwwanow/architecture/commit/4889ee1e84986a43fd5893d73ceaca4077826574))
+
 # [1.9.0](https://github.com/iwwwanow/architecture/compare/v1.8.1...v1.9.0) (2026-12-12)
 
 
