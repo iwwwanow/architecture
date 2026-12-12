@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { ESLint } from "eslint";
 import { ANY_NAME, DOMAIN_NAME } from "../src/naming.js";
 import { service } from "../src/service.js";
 
@@ -173,6 +174,94 @@ describe("service config", () => {
         },
       },
     ]);
+  });
+
+  test("bans the undeclared subpaths of an application package", () => {
+    const config = service({ applicationPackages: ["@scope/lib/domain", "@scope/contract"] });
+    const restricted = config.find(
+      (entry) =>
+        entry.rules?.["no-restricted-imports"] && entry.files?.includes("src/application/**/*.ts"),
+    );
+
+    expect(restricted.ignores).toEqual(["src/application/**/*.test.ts"]);
+    expect(restricted.rules["no-restricted-imports"][1].patterns).toEqual([
+      {
+        group: ["@scope/lib/*", "!@scope/lib/domain"],
+        message: expect.stringContaining("bnd-03"),
+      },
+    ]);
+  });
+
+  test("grants every declared subpath of one package", () => {
+    const config = service({
+      applicationPackages: ["@scope/lib/domain", "@scope/lib/contract", "some-lib/port"],
+    });
+    const restricted = config.find(
+      (entry) =>
+        entry.rules?.["no-restricted-imports"] && entry.files?.includes("src/application/**/*.ts"),
+    );
+
+    expect(restricted.rules["no-restricted-imports"][1].patterns).toEqual([
+      {
+        group: ["@scope/lib/*", "!@scope/lib/domain", "!@scope/lib/contract"],
+        message: expect.any(String),
+      },
+      { group: ["some-lib/*", "!some-lib/port"], message: expect.any(String) },
+    ]);
+  });
+
+  test("refuses an undeclared subpath and passes the declared ones", async () => {
+    const eslint = new ESLint({
+      cwd: import.meta.dirname,
+      overrideConfig: service({
+        root: import.meta.dirname,
+        aliases: ["server/*"],
+        applicationPackages: ["@scope/lib/domain", "@scope/contract"],
+      }),
+      overrideConfigFile: true,
+      ignore: false,
+    });
+    const restricted = async (source) => {
+      const [result] = await eslint.lintText(source, {
+        filePath: `${import.meta.dirname}/src/application/x.ts`,
+      });
+      return result.messages
+        .filter((message) => message.ruleId === "no-restricted-imports")
+        .map((message) => message.message);
+    };
+
+    expect(await restricted('import "@scope/lib/infrastructure";')).toEqual([
+      expect.stringContaining("applicationPackages"),
+    ]);
+    expect(await restricted('import "@scope/lib/domain";')).toEqual([]);
+    expect(await restricted('import "@scope/contract";')).toEqual([]);
+    expect(await restricted('import "../domain";')).toEqual([expect.stringContaining("server/*")]);
+  }, 20_000);
+
+  test("keeps a package without a subpath on the boundaries policy", () => {
+    const config = service({ applicationPackages: ["@scope/contract"] });
+
+    expect(
+      config.some(
+        (entry) =>
+          entry.rules?.["no-restricted-imports"] && entry.files?.includes("src/application/**/*.ts"),
+      ),
+    ).toBe(false);
+  });
+
+  test("keeps the cross-layer ban next to the subpath ban", () => {
+    // A later `no-restricted-imports` block replaces the options of an earlier one for the same file,
+    // so the application block must carry the alias patterns too.
+    const config = service({ aliases: ["server/*"], applicationPackages: ["@scope/lib/domain"] });
+    const restricted = config.find(
+      (entry) =>
+        entry.rules?.["no-restricted-imports"] && entry.files?.includes("src/application/**/*.ts"),
+    );
+    const patterns = restricted.rules["no-restricted-imports"][1].patterns;
+
+    expect(patterns[0].group[0]).toBe("../**/application");
+    expect(patterns[0].message).toContain("server/*");
+    expect(patterns[1].group).toEqual(["@scope/lib/*", "!@scope/lib/domain"]);
   });
 
   test("puts the domain naming override in its own block", () => {

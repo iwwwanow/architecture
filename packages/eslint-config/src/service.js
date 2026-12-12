@@ -30,7 +30,9 @@ const INFRASTRUCTURE_SUB_AREAS = [
  *   `import.meta.dirname` from the project's `eslint.config.js` to make it independent of the cwd.
  * @property {string} [tsconfig] tsconfig path relative to `root`; defaults to `tsconfig.json`.
  * @property {string[]} [applicationPackages] workspace contracts `application` may import besides
- *   `zod` (bnd-03); everything else external is reachable only from the outer layers and tests.
+ *   `zod` (bnd-03); everything else external is reachable only from the outer layers and tests. An
+ *   entry may name a package subpath (`@scope/lib/domain`): such a package is then open to
+ *   `application` through the declared subpaths only.
  * @property {string[]} [aliases] tsconfig path aliases that point inside the project (`server/*`); the
  *   layer barrels are imported through them, and they are treated as internal so
  *   `import-x/no-extraneous-dependencies` does not mistake them for packages. With aliases passed the
@@ -50,6 +52,38 @@ const INFRASTRUCTURE_SUB_AREAS = [
 function aliasToRegex(alias) {
   const prefix = alias.replace(/\*+$/, "").replace(/\/+$/, "");
   return `^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/`;
+}
+
+/**
+/**
+ * `applicationPackages` may name a workspace subpath (`@scope/lib/domain`). A package declared with a
+ * subpath is closed to `application` except for the declared barrels: the rule bans the rest of the
+ * package and lets the declared subpaths through (bnd-03). The import string is matched before
+ * resolution — boundaries sees the resolved workspace file instead of an external module and lets a
+ * subpath the list never named pass. A package without a subpath keeps its `boundaries` policy.
+ *
+ * @param {string[]} applicationPackages
+ * @returns {{ group: string[], message: string }[]}
+ */
+function applicationSubpathPatterns(applicationPackages) {
+  const subpathsByPackage = new Map();
+  for (const entry of applicationPackages) {
+    const scoped = entry.startsWith("@");
+    const parts = entry.split("/");
+    // A scoped package name is two segments (`@scope/name`); the rest is the subpath.
+    const packageName = scoped ? parts.slice(0, 2).join("/") : parts[0];
+    const subpath = parts.slice(scoped ? 2 : 1).join("/");
+    if (!subpath) continue;
+
+    const subpaths = subpathsByPackage.get(packageName) ?? [];
+    subpaths.push(subpath);
+    subpathsByPackage.set(packageName, subpaths);
+  }
+
+  return [...subpathsByPackage].map(([packageName, subpaths]) => ({
+    group: [`${packageName}/*`, ...subpaths.map((subpath) => `!${packageName}/${subpath}`)],
+    message: "application берёт только контракты, объявленные в applicationPackages (bnd-03).",
+  }));
 }
 
 /**
@@ -74,6 +108,20 @@ export function service(options = {}) {
 
   const sourceFiles = "src/**/*.ts";
   const testFiles = "src/**/*.test.ts";
+  const applicationSubpaths = applicationSubpathPatterns(applicationPackages);
+  const crossLayerPattern = {
+    group: [
+      "../**/application",
+      "../**/application/**",
+      "../**/domain",
+      "../**/domain/**",
+      "../**/infrastructure",
+      "../**/infrastructure/**",
+      "../**/entrypoints",
+      "../**/entrypoints/**",
+    ],
+    message: `Межслойный импорт — через алиас слоя (${aliases.join(", ")}).`,
+  };
 
   // `check-file` checks every matching pattern, so an override and the global allowlist must not
   // overlap: each override gets its own config and the global block ignores its directories.
@@ -345,23 +393,27 @@ export function service(options = {}) {
             // current layer is refused. Inside a layer and inside a sub-area the relative path stays.
             files: [sourceFiles],
             rules: {
+              "no-restricted-imports": ["error", { patterns: [crossLayerPattern] }],
+            },
+          },
+        ]
+      : []),
+    // `application` reaches a workspace package only through the subpaths it declared. boundaries
+    // cannot do this: a workspace subpath resolves to an internal file, not an external module, so any
+    // subpath passes. The block sits after the alias one — a later `no-restricted-imports` block
+    // replaces the earlier options for the same file — and repeats the cross-layer patterns.
+    ...(applicationSubpaths.length
+      ? [
+          {
+            files: ["src/application/**/*.ts"],
+            ignores: ["src/application/**/*.test.ts"],
+            rules: {
               "no-restricted-imports": [
                 "error",
                 {
                   patterns: [
-                    {
-                      group: [
-                        "../**/application",
-                        "../**/application/**",
-                        "../**/domain",
-                        "../**/domain/**",
-                        "../**/infrastructure",
-                        "../**/infrastructure/**",
-                        "../**/entrypoints",
-                        "../**/entrypoints/**",
-                      ],
-                      message: `Межслойный импорт — через алиас слоя (${aliases.join(", ")}).`,
-                    },
+                    ...(aliases.length ? [crossLayerPattern] : []),
+                    ...applicationSubpaths,
                   ],
                 },
               ],
