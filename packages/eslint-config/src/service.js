@@ -103,6 +103,16 @@ export function service(options = {}) {
       languageOptions: { parser: ts.parser },
     },
     {
+      // One form for a type: a top-level `import type { A }`, never an inline `type A` in a value
+      // import. Types are erased at compile, so the extra statement costs nothing at runtime and keeps
+      // the value/type boundary visible; `eslint --fix` rewrites the inline form.
+      files: [sourceFiles],
+      plugins: { "import-x": importX },
+      rules: {
+        "import-x/consistent-type-specifier-style": ["error", "prefer-top-level"],
+      },
+    },
+    {
       files: [sourceFiles],
       ignores: Object.keys(namingOverrides),
       plugins: { "check-file": checkFile },

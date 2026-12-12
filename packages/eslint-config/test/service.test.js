@@ -193,6 +193,16 @@ describe("service config", () => {
     });
   });
 
+  test("keeps type imports on their own statement", () => {
+    const specifiers = block(service(), "import-x/consistent-type-specifier-style");
+
+    expect(specifiers.files).toEqual(["src/**/*.ts"]);
+    expect(specifiers.rules["import-x/consistent-type-specifier-style"]).toEqual([
+      "error",
+      "prefer-top-level",
+    ]);
+  });
+
   test("carries no project names of its own", () => {
     const plain = { rules: [], settings: [], ignores: [] };
     for (const entry of service()) {

@@ -51,6 +51,16 @@ describe("web config", () => {
     expect(patterns.message).toContain("web/application");
   });
 
+  test("keeps type imports on their own statement", () => {
+    const specifiers = block(web(), "import-x/consistent-type-specifier-style");
+
+    expect(specifiers.files).toEqual(["src/**/*.ts", "src/**/*.svelte"]);
+    expect(specifiers.rules["import-x/consistent-type-specifier-style"]).toEqual([
+      "error",
+      "prefer-top-level",
+    ]);
+  });
+
   test("splits infrastructure into exclusive sub-area elements", () => {
     const elements = block(web(), "boundaries/dependencies").settings["boundaries/elements"];
     const areas = ["presentation", "adapters", "workers", "repositories", "localization", "shared"];
