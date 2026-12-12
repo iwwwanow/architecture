@@ -46,4 +46,5 @@ src/
 соседи друг друга не видят.
 
 Эталон — `kanalveschaniya/src`: `infrastructure/presentation`, `adapters`, `workers`, `localization`,
-`shared`, `entrypoints/main.ts`. `xtc-toaster/packages/server` — долг: нет `domain/` и `composition/`.
+`shared`, `entrypoints/main.ts`. Долги: `xtc-toaster/packages/server` — нет `domain/` и `composition/`;
+`kanalveschaniya` — алиасы слоёв не заведены, а `nam-04` требует их в `service` (миграция).
