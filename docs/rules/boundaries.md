@@ -46,13 +46,14 @@ UI нет `presentation`.
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** review
+**Enforced by:** no-restricted-imports (service, объявленные подпути); review
 **Since:** 1.0.0
 
 `domain` не имеет внешних рантайм-зависимостей: только свои файлы и type-only импорты чистых типов.
 `application` не знает I/O, фреймворков и платформенных API: ни ORM, ни HTTP, ни UI-библиотек, ни
 `node:*` / `Bun.*`. В `application` допустимы только `zod` и контракты workspace; новый пакет —
-правка этого списка.
+правка этого списка. Подпуть workspace-пакета объявляется в том же списке (`@scope/lib/domain`):
+объявленный подпуть — баррель слоя; остальные подпути и путь внутрь объявленного запрещены.
 
 Платформенные API — те же фреймворки, даже когда это глобал рантайма: `crypto`, `Date` и таймеры,
 `performance`, `fetch`, `localStorage`, `window`. Нужен идентификатор или текущее время — в
