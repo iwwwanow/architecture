@@ -50,4 +50,6 @@ service).
 `kanalveschaniya/src/application/localization/notification.localization.ts` (`TEXT_PARAMS`,
 `Notification`) и `kanalveschaniya/src/infrastructure/localization/`.
 
-Исключения — нет.
+Исключения — помощник-обёртка над `t` (`errorText`) живёт в `presentation/utils`: он сводит
+`{ key, params }` к строке для шаблона, но текст по-прежнему рендерит `t` из
+`infrastructure/localization/`.
