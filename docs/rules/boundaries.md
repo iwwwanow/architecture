@@ -71,8 +71,7 @@ UI нет `presentation`.
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-boundaries + eslint-plugin-import-x (web; service с алиасами);
-review (lib)
+**Enforced by:** eslint-plugin-boundaries + eslint-plugin-import-x (web, service); review (lib)
 **Since:** 1.0.0
 
 Слой — директория (при необходимости — пакет workspace) с одним баррелем. Внутри `infrastructure` —
@@ -85,7 +84,10 @@ review (lib)
 Эталон — `xtc-toaster/packages/web/src/application/index.ts`,
 `packages/web/src/infrastructure/index.ts`.
 
-Исключения — композиция модулей внутри `application` — см. `nam-04`.
+Исключения — композиция модулей внутри `application` — см. `nam-04`. Пакет профиля `lib`
+упаковывает несколько слоёв и публикует по баррелю на слой (`exports`: `"./domain"`,
+`"./infrastructure"`, корневого нет): подпуть равен имени слоя, а не файлу — `docs/profiles/lib.md`,
+эталон `xtc-toaster/packages/lib/package.json`.
 
 ## arch-bnd-05 — Сборка — в `src/composition/`
 

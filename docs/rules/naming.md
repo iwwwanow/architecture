@@ -72,12 +72,13 @@ Unit-тест лежит рядом с кодом: `<name>.test.ts` — имя �
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** review
+**Enforced by:** eslint-plugin-import-x (web, service)
 **Since:** 1.0.0
 
 Директория с публичной поверхностью имеет `index.ts`. Компонент — default-экспорт, поэтому в барреле
 он реэкспортируется явно: `export { default as X } from "./x.component.svelte";`. `export *` для
-default-экспортов не работает.
+default-экспортов не работает. Импорт снаружи директории идёт через неё (`../shared`), а не файлом
+внутри (`../shared/link.util`).
 
 Почему — у директории одна дверь; иначе импорты зависят от её внутренней раскладки.
 Эталон — `xtc-toaster/packages/web/src/infrastructure/presentation/components/index.ts`.
@@ -88,13 +89,16 @@ default-экспортов не работает.
 
 **Status:** draft
 **Applies to:** all
-**Enforced by:** eslint-plugin-import-x (web; service с алиасами — баррели, глубина),
+**Enforced by:** eslint-plugin-import-x (web, service — баррели, глубина),
 `no-restricted-imports` (web; service с алиасами — относительные пути через границу слоя)
 **Since:** 1.0.0
 
-Между слоями импорт идёт через баррель слоя; внутри `infrastructure` — через баррель суб-области
-(`presentation`, `adapters`, `workers`, `localization`, `shared`), внутри `application` — напрямую
-(баррель на себя замкнул бы цикл). Глубокие относительные пути через границу слоя запрещены.
+Между слоями импорт идёт через баррель слоя; внутри слоя — через баррель директории
+(`application/entities`, `application/shared`, `infrastructure/presentation`). Баррель самого слоя
+внутри слоя не используется — он замкнул бы цикл; баррель директории — можно, это другая дверь.
+Глубокий путь внутри слоя (`../shared/run-graph.util`) запрещён: иначе перенос файла ломает
+потребителей, а `index.ts` директории остаётся мёртвым. Глубокие относительные пути через границу
+слоя запрещены.
 
 В `web` и `service` баррель слоя доступен tsconfig-алиасом (`web/application`, `server/application`),
 и межслойный импорт идёт им — и в коде, и в тестах; внутри слоя путь остаётся относительным. Тесты
