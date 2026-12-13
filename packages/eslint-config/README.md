@@ -49,6 +49,7 @@ export default web({
 | `root` | `process.cwd()` | корень проекта, где лежит `src/` |
 | `tsconfig` | `tsconfig.json` | путь к tsconfig относительно `root` (для резолвера) |
 | `applicationPackages` | `[]` | внешние пакеты, которые может импортировать `application`; остальное — только из `presentation`/`infrastructure`/тестов. Подпуть (`@scope/lib/domain`) закрывает остальные подпути пакета для `application` |
+| `closedApplicationPackages` | `[]` | пакеты, которые `application` не импортирует вовсе: банится и корень, и любой подпуть (`@scope/lib`). Для workspace-пакетов, чьи живые подпути `boundaries` резолвит в файл и пропускает мимо политики |
 | `aliases` | `[]` | path-алиасы tsconfig внутрь проекта (`web/*`): считаются внутренними и доступны на любую глубину |
 | `internalRegex` | из `aliases` | переопределяет `import-x/internal-regex` |
 | `deepImports` | `[]` | дополнительные подпути пакетов для `import-x/no-internal-modules`; `svelte/*` и стили разрешены всегда |

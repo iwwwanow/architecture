@@ -1,4 +1,7 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { ESLint } from "eslint";
 import { ANY_NAME, DOMAIN_NAME } from "../src/naming.js";
 import { service } from "../src/service.js";
@@ -250,6 +253,87 @@ describe("service config", () => {
           entry.rules?.["no-restricted-imports"] && entry.files?.includes("src/application/**/*.ts"),
       ),
     ).toBe(false);
+  });
+
+  describe("closed application packages", () => {
+    let root;
+
+    beforeAll(() => {
+      // The hole this option closes: boundaries resolves a live workspace subpath to a file, so the
+      // package never reaches an element and `checkAllOrigins` sees nothing to check.
+      root = mkdtempSync(path.join(tmpdir(), "eslint-config-closed-"));
+      const lib = path.join(root, "node_modules/@scope/lib");
+      mkdirSync(path.join(lib, "infrastructure"), { recursive: true });
+      writeFileSync(
+        path.join(lib, "package.json"),
+        JSON.stringify({
+          name: "@scope/lib",
+          version: "0.0.0",
+          type: "module",
+          exports: { "./infrastructure": "./infrastructure/index.ts" },
+        }),
+      );
+      writeFileSync(path.join(lib, "infrastructure/index.ts"), "export const layer = 1;\n");
+      writeFileSync(
+        path.join(root, "tsconfig.json"),
+        JSON.stringify({
+          compilerOptions: {
+            target: "ESNext",
+            module: "ESNext",
+            moduleResolution: "Bundler",
+            strict: true,
+            noEmit: true,
+          },
+          include: ["src"],
+        }),
+      );
+      mkdirSync(path.join(root, "src/application"), { recursive: true });
+    });
+
+    afterAll(() => {
+      if (root) rmSync(root, { recursive: true, force: true });
+    });
+
+    test("bans the bare name and every subpath", () => {
+      const config = service({ closedApplicationPackages: ["@scope/lib"] });
+      const restricted = config.find(
+        (entry) =>
+          entry.rules?.["no-restricted-imports"] && entry.files?.includes("src/application/**/*.ts"),
+      );
+
+      expect(restricted.rules["no-restricted-imports"][1].patterns).toEqual([
+        {
+          group: ["@scope/lib", "@scope/lib/**"],
+          message: expect.stringContaining("bnd-03"),
+        },
+      ]);
+    });
+
+    test("refuses a closed package whose live subpath resolves to a workspace file", async () => {
+      const restricted = async (source, options) => {
+        const eslint = new ESLint({
+          cwd: root,
+          overrideConfig: service({ root, ...options }),
+          overrideConfigFile: true,
+          ignore: false,
+        });
+        const [result] = await eslint.lintText(source, {
+          filePath: path.join(root, "src/application/x.ts"),
+        });
+        return result.messages
+          .filter((message) => message.ruleId === "no-restricted-imports")
+          .map((message) => message.message);
+      };
+
+      expect(
+        await restricted('import "@scope/lib/infrastructure";', {
+          closedApplicationPackages: ["@scope/lib"],
+        }),
+      ).toEqual([expect.stringContaining("@scope/lib")]);
+      expect(
+        await restricted('import "@scope/lib";', { closedApplicationPackages: ["@scope/lib"] }),
+      ).toEqual([expect.stringContaining("@scope/lib")]);
+    }, 20_000);
   });
 
   test("keeps the cross-layer ban next to the subpath ban", () => {

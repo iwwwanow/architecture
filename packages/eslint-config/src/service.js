@@ -33,6 +33,10 @@ const INFRASTRUCTURE_SUB_AREAS = [
  *   `zod` (bnd-03); everything else external is reachable only from the outer layers and tests. An
  *   entry may name a package subpath (`@scope/lib/domain`): such a package is then open to
  *   `application` through the declared subpaths only.
+ * @property {string[]} [closedApplicationPackages] workspace packages `application` may not import at
+ *   all — neither the bare name nor a subpath (`@scope/lib`). boundaries cannot see this: a live
+ *   workspace subpath resolves to an internal file, gets no element and escapes `checkAllOrigins`.
+ *   A package belongs here instead of `applicationPackages`; if both name it, closed wins.
  * @property {string[]} [aliases] tsconfig path aliases that point inside the project (`server/*`); the
  *   layer barrels are imported through them, and they are treated as internal so
  *   `import-x/no-extraneous-dependencies` does not mistake them for packages. With aliases passed the
@@ -54,7 +58,6 @@ function aliasToRegex(alias) {
   return `^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/`;
 }
 
-/**
 /**
  * `applicationPackages` may name a workspace subpath (`@scope/lib/domain`). A package declared with a
  * subpath is closed to `application` except for the declared barrels: the rule bans the rest of the
@@ -88,6 +91,20 @@ function applicationSubpathPatterns(applicationPackages) {
 }
 
 /**
+ * A package `application` does not use is declared closed instead of open: the same resolution hole
+ * lets any live subpath through, so the rule bans the bare name and every subpath (bnd-03).
+ *
+ * @param {string[]} closedApplicationPackages
+ * @returns {{ group: string[], message: string }[]}
+ */
+function closedApplicationPatterns(closedApplicationPackages) {
+  return closedApplicationPackages.map((packageName) => ({
+    group: [packageName, `${packageName}/**`],
+    message: `application не импортирует ${packageName}: пакет закрыт для слоя (bnd-03).`,
+  }));
+}
+
+/**
  * Flat ESLint config for the service profile: layer direction, infrastructure sub-areas, directory
  * barrels, file names and scopes. The layer barrels are enforced through the aliases when the project
  * declares them (nam-04).
@@ -109,7 +126,10 @@ export function service(options = {}) {
 
   const sourceFiles = "src/**/*.ts";
   const testFiles = "src/**/*.test.ts";
-  const applicationSubpaths = applicationSubpathPatterns(applicationPackages);
+  const applicationPatterns = [
+    ...applicationSubpathPatterns(applicationPackages),
+    ...closedApplicationPatterns(options.closedApplicationPackages ?? []),
+  ];
   const crossLayerPattern = {
     group: [
       "../**/application",
@@ -399,11 +419,12 @@ export function service(options = {}) {
           },
         ]
       : []),
-    // `application` reaches a workspace package only through the subpaths it declared. boundaries
-    // cannot do this: a workspace subpath resolves to an internal file, not an external module, so any
-    // subpath passes. The block sits after the alias one — a later `no-restricted-imports` block
-    // replaces the earlier options for the same file — and repeats the cross-layer patterns.
-    ...(applicationSubpaths.length
+    // `application` reaches a workspace package only through the subpaths it declared, and a closed
+    // package not at all. boundaries cannot do this: a workspace subpath resolves to an internal
+    // file, not an external module, so any subpath passes. The block sits after the alias one — a
+    // later `no-restricted-imports` block replaces the earlier options for the same file — and
+    // repeats the cross-layer patterns.
+    ...(applicationPatterns.length
       ? [
           {
             files: ["src/application/**/*.ts"],
@@ -414,7 +435,7 @@ export function service(options = {}) {
                 {
                   patterns: [
                     ...(aliases.length ? [crossLayerPattern] : []),
-                    ...applicationSubpaths,
+                    ...applicationPatterns,
                   ],
                 },
               ],
