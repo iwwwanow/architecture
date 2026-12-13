@@ -18,7 +18,7 @@
 
 Почему — упасть на старте дешевле, чем через час в обработке запроса. Эталоны —
 `kanalveschaniya/src/config.ts` (`loadConfig(env)` с валидацией),
-`xtc-toaster/packages/server/src/index.ts` (`positive()` не даёт `NaN`).
+`xtc-toaster/packages/server/src/config.ts` (`positive()` не даёт `NaN`).
 
 Исключения — нет.
 
