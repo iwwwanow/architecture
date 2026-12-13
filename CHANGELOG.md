@@ -1,3 +1,15 @@
+# [1.12.0](https://github.com/iwwwanow/architecture/compare/v1.11.0...v1.12.0) (2026-12-13)
+
+
+### Bug Fixes
+
+* **rules:** point the arch-rel-01 etalon at the server config ([2be450b](https://github.com/iwwwanow/architecture/commit/2be450b374d78a21456a621dbd9802a3111ab91e))
+
+
+### Features
+
+* **eslint-config:** close an entire workspace package to application ([03e9f6c](https://github.com/iwwwanow/architecture/commit/03e9f6c55b5cacc0d2d6bf24846da40e342ac5dd))
+
 # [1.11.0](https://github.com/iwwwanow/architecture/compare/v1.10.0...v1.11.0) (2026-12-12)
 
 
